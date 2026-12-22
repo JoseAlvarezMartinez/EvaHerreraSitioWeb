@@ -1,0 +1,236 @@
+---
+/* Inicio: nombre, presentación y retrato. */
+import Flecha from '../Flecha.astro';
+import Foto from '../Foto.astro';
+import Pulso from '../Pulso.astro';
+import { sitio, ancla } from '../../data/sitio';
+import { sobre } from '../../data/sobre';
+---
+
+<section class="hero marco" id="inicio" aria-label="Presentación">
+  <div class="hero__texto">
+    <p class="hero__sobre etiqueta" data-aparece>
+      {[sitio.especialidad, ...sitio.rotulosPortada].map((rotulo, n) => (
+        <span class="hero__rotulo" style={`--n:${n}`}>{rotulo}</span>
+      ))}
+    </p>
+    <h1 class="hero__nombre titulo-xl" aria-label={`${sitio.tratamiento} ${sitio.nombreCompleto}`}>
+      <span class="renglon" style="--i:0" aria-hidden="true">
+        <span class="renglon__in">{sitio.tratamiento} {sitio.nombreEnLineas[0]}</span>
+      </span>{' '}
+      <span class="renglon" style="--i:1" aria-hidden="true">
+        <span class="renglon__in">{sitio.nombreEnLineas.slice(1).join(' ')}</span>
+      </span>
+    </h1>
+    <p class="hero__bajada bajada" data-aparece style="--i:3">{sitio.bajada}</p>
+    <div class="hero__acciones" data-aparece style="--i:4">
+      <a class="cta" href={sitio.cta.destino}>
+        {sitio.cta.texto}
+        <Flecha />
+      </a>
+      <a class="cta cta--linea" href={ancla('donde-atiende')}>Dónde atiende</a>
+    </div>
+    <p class="hero__ficha chico tenue" data-aparece style="--i:5">
+      {sitio.fichaPortada.map((d) => d.valor).join(' · ')}
+    </p>
+  </div>
+
+  <figure class="hero__visual" data-inclina>
+    <span class="hero__ondas" aria-hidden="true"><span></span><span></span><span></span></span>
+    <div class="hero__foto" data-aparece="cortina" style="--i:2">
+      <Foto
+        archivo={sobre.foto}
+        alt={`Retrato de la ${sitio.tratamiento} ${sitio.nombreCompleto}`}
+        iniciales={sobre.iniciales}
+        anchos={[400, 700, 1000]}
+        sizes="(min-width: 900px) 34vw, 80vw"
+        prioridad
+      />
+    </div>
+    <span class="chip hero__chip hero__chip--1" data-aparece style="--i:6">
+      <span class="latido" aria-hidden="true"></span>
+      {sitio.modalidad}
+    </span>
+    <span class="chip hero__chip hero__chip--2" data-aparece style="--i:7">{sitio.matriculas[0]}</span>
+  </figure>
+</section>
+<Pulso />
+
+<style>
+  /* ================= HERO ================= */
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    padding-block: clamp(2.5rem, 6vw, 5.5rem) var(--aire);
+  }
+
+  .hero__texto {
+    flex: 1 1 440px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(1.1rem, 2vw, 1.6rem);
+  }
+
+  .hero__sobre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.1rem;
+    color: var(--tinta-2);
+  }
+
+  /* Cada rótulo lleva su rayita de acento a la izquierda. */
+  .hero__rotulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .hero__rotulo::before {
+    content: '';
+    flex: none;
+    width: 2rem;
+    height: 1px;
+    background: var(--acento);
+  }
+
+  .hero__nombre {
+    font-weight: 300;
+  }
+
+  .hero__bajada {
+    max-width: 31em;
+  }
+
+  .hero__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 0.4rem;
+  }
+
+  .hero__visual {
+    position: relative;
+    flex: 0 1 400px;
+    min-width: 0;
+    margin-inline: auto;
+  }
+
+  .hero__chip {
+    position: absolute;
+    box-shadow: 0 14px 30px -18px rgba(23, 20, 15, 0.45);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .hero__chip--1 {
+    top: 9%;
+    right: -6%;
+  }
+
+  .hero__chip--2 {
+    bottom: -1rem;
+    left: -8%;
+  }
+
+  @media (max-width: 899px) {
+    .hero__visual {
+      flex-basis: 320px;
+    }
+
+    .hero__chip--1 {
+      right: -3%;
+    }
+
+    .hero__chip--2 {
+      left: -3%;
+    }
+  }
+
+  /* ================= HERO CON PROFUNDIDAD =================
+     El retrato se inclina hacia el cursor (lo mueve movimiento.ts), las
+     etiquetas flotan por delante y unas ondas de pulso salen por detrás. */
+  .hero__visual {
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .hero__chip {
+    translate: 0 0 46px;
+  }
+
+  .hero__ondas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: translateZ(-50px);
+    pointer-events: none;
+  }
+
+  .hero__ondas span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    aspect-ratio: 1;
+    margin: -50% 0 0 -50%;
+    border: 1px solid var(--acento);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  @keyframes hero-onda {
+    0% {
+      scale: 0.72;
+      opacity: 0;
+    }
+
+    15% {
+      opacity: 0.42;
+    }
+
+    100% {
+      scale: 1.3;
+      opacity: 0;
+    }
+  }
+
+  @keyframes hero-flota {
+    0%,
+    100% {
+      translate: 0 -5px 46px;
+    }
+
+    50% {
+      translate: 0 6px 46px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__ondas span {
+      animation: hero-onda 5.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    }
+
+    .hero__ondas span:nth-child(2) {
+      animation-delay: 1.8s;
+    }
+
+    .hero__ondas span:nth-child(3) {
+      animation-delay: 3.6s;
+    }
+
+    .hero__chip--1 {
+      animation: hero-flota 6s ease-in-out infinite;
+    }
+
+    .hero__chip--2 {
+      animation: hero-flota 7.5s ease-in-out -3s infinite reverse;
+    }
+  }
+</style>

@@ -5,15 +5,13 @@
 
    Cada selector se define una sola vez, en su sección:
      1. Variables y base ........ :root, reset, estructura, tipografía, enlaces
-     2. Componentes ............. botón, cabecera, barra de ubicación, menú,
-                                  folio, sección, filas, tarjetas, fotos,
-                                  página siguiente, pie
-     3. Movimiento .............. apariciones, apertura, transición entre
-                                  páginas, animaciones ligadas al scroll,
-                                  movimiento reducido, impresión
+     2. Componentes ............. botón, cabecera, menú, renglones, sección,
+                                  filas, tarjetas, fotos, pie
+     3. Movimiento .............. apariciones, apertura, animaciones ligadas
+                                  al scroll, movimiento reducido, impresión
      4. Transiciones de hover ... van al final a propósito (ver la nota)
 
-   Los estilos propios de una sola página viven en el <style> de esa página.
+   Los estilos de cada sección viven en su archivo, en src/components/secciones/.
    Los efectos que siguen al cursor están en movimiento.css.
 =================================================================== */
 
@@ -55,7 +53,14 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--marfil);
-  scroll-padding-top: calc(var(--alto-cab) + 4.5rem);
+  /* Al saltar a una sección, su fondo empieza justo debajo de la cabecera. */
+  scroll-padding-top: var(--alto-cab);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 html.sin-scroll {
@@ -300,27 +305,9 @@ em {
 }
 
 .enlace:hover::after,
-.enlace:focus-visible::after,
-.enlace[aria-current='page']::after {
+.enlace:focus-visible::after {
   transform: scaleX(1);
   transform-origin: left center;
-}
-
-/* Enlace con línea de base siempre visible; el acento la recorre al pasar. */
-.enlace--linea {
-  padding-bottom: 0.3em;
-  box-shadow: inset 0 -1px 0 var(--linea);
-}
-
-.enlace--linea::after {
-  bottom: 0;
-  background: var(--acento);
-}
-
-.enlace--flecha {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7em;
 }
 
 .flecha {
@@ -492,7 +479,9 @@ a:focus-visible > .flecha--diagonal {
   cursor: pointer;
 }
 
-@media (max-width: 1099px) {
+/* Por debajo de este ancho los nombres no entran en una línea. Si cambia,
+   cambiarlo también en .menu y en src/scripts/sitio.ts. */
+@media (max-width: 1179px) {
   .cab__nav {
     display: none;
   }
@@ -582,8 +571,7 @@ a:focus-visible > .flecha--diagonal {
   }
 }
 
-.cab__nav a:hover,
-.cab__nav a[aria-current='page'] {
+.cab__nav a:hover {
   color: var(--tinta);
 }
 
@@ -610,21 +598,45 @@ a:focus-visible > .flecha--diagonal {
 }
 
 .cab__nav ul {
+  position: relative;
   gap: 0.15rem;
+}
+
+/* Pestaña de la sección actual: se desliza de un enlace al otro a medida que se
+   baja. La ubican --px y --pw, que pone src/scripts/sitio.ts. */
+.cab__nav ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--pw, 0);
+  border-radius: 999px;
+  background: var(--tinta);
+  transform: translateX(var(--px, 0));
+  opacity: 0;
+}
+
+.cab__nav ul.lista::before {
+  opacity: 1;
+  transition:
+    transform 0.6s cubic-bezier(0.7, 0, 0.2, 1),
+    width 0.6s cubic-bezier(0.7, 0, 0.2, 1),
+    opacity 0.3s ease;
 }
 
 .cab__nav a:hover {
   background: var(--papel);
 }
 
-/* La página actual queda marcada como una pestaña activa. */
-.cab__nav a[aria-current='page'] {
-  background: var(--tinta);
+.cab__nav a[aria-current],
+.cab__nav a[aria-current]:hover {
+  background: transparent;
   color: var(--marfil);
-  font-weight: 500;
 }
 
 .cab__nav a {
+  position: relative;
   white-space: nowrap;
   font-size: 0.875rem;
   color: var(--tinta-2);
@@ -705,183 +717,18 @@ a:focus-visible > .flecha--diagonal {
   gap: 1.25rem;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1180px) {
   .menu {
     display: none;
   }
 }
 
-.menu__lista a[aria-current='page'] {
+.menu__lista a[aria-current] {
   font-style: normal;
   color: var(--acento);
 }
 
-/* ---------- Barra de ubicación y «Volver al inicio» ---------- */
-
-.volver {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.6rem 1.1rem;
-  border: 1px solid var(--linea);
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition:
-    background-color var(--hover),
-    color var(--hover),
-    border-color var(--hover);
-  white-space: nowrap;
-}
-
-.volver span {
-  transition: transform var(--hover);
-}
-
-.volver:hover,
-.volver:focus-visible {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: var(--marfil);
-}
-
-.volver:hover span {
-  transform: translateX(-0.25em);
-}
-
-.miga {
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  position: sticky;
-  top: calc(var(--alto-cab) + 1px);
-  z-index: 35;
-  display: block;
-  margin-bottom: 0;
-  background: rgba(243, 238, 228, 0.9);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--linea-suave);
-}
-
-.miga__ruta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  color: var(--tinta-2);
-}
-
-.miga__lista {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  white-space: nowrap;
-}
-
-/* La barra separa los pasos de la ruta; los lectores de pantalla no la leen. */
-.miga__lista li + li::before {
-  content: '/';
-  content: '/' / '';
-  margin-right: 0.5rem;
-  font-weight: 400;
-  color: var(--tinta-2);
-}
-
-.miga__ruta a {
-  color: inherit;
-}
-
-.miga__ruta [aria-current='page'] {
-  color: var(--tinta);
-  font-weight: 500;
-}
-
-.miga__cuenta {
-  margin-left: 0.5rem;
-  padding-left: 1rem;
-  border-left: 1px solid var(--linea);
-}
-
-.miga__in {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding-block: 0.6rem;
-}
-
-.miga .volver {
-  padding: 0.45rem 0.95rem;
-  background: var(--superficie);
-}
-
-.miga .volver:hover,
-.miga .volver:focus-visible {
-  background: var(--tinta);
-}
-
-@media (max-width: 560px) {
-  .miga__cuenta {
-    display: none;
-  }
-
-  /* En pantallas angostas queda solo la página actual: «Volver al inicio»
-     ya cumple la función del primer paso de la ruta. */
-  .miga__lista li:not([aria-current]) {
-    display: none;
-  }
-
-  .miga__lista li + li::before {
-    content: none;
-  }
-}
-
-@media print {
-  .miga {
-    display: none;
-  }
-}
-
-/* ---------- Encabezado de página (folio) ---------- */
-
-.folio {
-  padding-top: clamp(1.75rem, 3.5vw, 3.5rem);
-  padding-bottom: var(--aire-chico);
-}
-
-.folio__meta {
-  display: flex;
-  align-items: baseline;
-  gap: 1.25rem;
-  padding-bottom: clamp(1rem, 1.6vw, 1.5rem);
-}
-
-.folio__titulo {
-  display: flex;
-  flex-direction: column;
-}
-
-.folio__titulo .renglon--2 {
-  padding-left: 0;
-}
-
-.folio__pie {
-  margin-top: clamp(1.5rem, 2.5vw, 2.5rem);
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--linea);
-}
-
-@media (max-width: 899px) {
-  .folio__intro {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Renglones que suben desde una máscara (títulos grandes). */
+/* ---------- Renglones que suben desde una máscara (título de la portada) ---------- */
 .renglon {
   display: block;
   overflow: hidden;
@@ -901,19 +748,6 @@ a:focus-visible > .flecha--diagonal {
   to {
     transform: none;
   }
-}
-
-.folio__pie {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.js .folio__pie[data-linea]::before {
-  display: none;
-}
-
-.folio__intro {
-  grid-column: 1 / 8;
 }
 
 /* ---------- Sección numerada ---------- */
@@ -940,14 +774,12 @@ a:focus-visible > .flecha--diagonal {
   }
 }
 
-.folio__meta,
 .seccion__cab {
   align-items: center;
   gap: 0.9rem;
   color: var(--tinta-2);
 }
 
-.folio__meta::before,
 .seccion__cab::before {
   content: '';
   width: 2rem;
@@ -988,8 +820,7 @@ a:focus-visible > .flecha--diagonal {
 
 @media (max-width: 899px) {
   .seccion__titular,
-  .seccion__intro,
-  .folio__intro {
+  .seccion__intro {
     grid-column: 1 / -1;
   }
 
@@ -1023,6 +854,13 @@ a:focus-visible > .flecha--diagonal {
 .datos dt {
   padding-top: 0.3em;
   color: var(--tinta-2);
+}
+
+@media (max-width: 559px) {
+  .datos > div {
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.5rem;
+  }
 }
 
 /* ---------- Tarjetas y chips ---------- */
@@ -1105,87 +943,9 @@ a:focus-visible > .flecha--diagonal {
   color: var(--tinta);
 }
 
-.foto--tono-2 {
-  background: var(--tinta);
-  color: var(--marfil);
-}
-
-.foto--tono-3 {
-  background: var(--papel);
-  box-shadow: inset 0 0 0 1px var(--linea);
-}
-
-.foto--tono-4 {
-  background: #bfb4a1;
-}
-
-.foto--tono-5 {
-  background: #3a352d;
-  color: var(--marfil);
-}
-
 .foto-caja,
 .mapa {
   border-radius: var(--radio);
-}
-
-.miembro__foto .foto--real {
-  filter: grayscale(1) contrast(1.06);
-}
-
-/* ---------- Página siguiente ---------- */
-
-.siguiente {
-  border-top: 1px solid var(--linea);
-}
-
-.siguiente a {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--canal);
-  align-items: end;
-  padding-block: var(--aire-chico);
-  text-decoration: none;
-}
-
-.siguiente__meta {
-  grid-column: 1 / 4;
-  display: flex;
-  gap: 1.25rem;
-  align-items: baseline;
-  padding-bottom: 0.9rem;
-}
-
-.siguiente__titulo {
-  grid-column: 4 / 12;
-  transition: transform 0.7s var(--curva);
-}
-
-.siguiente .flecha {
-  grid-column: 12;
-  justify-self: end;
-  width: clamp(1.5rem, 2.2vw, 2.25rem);
-  height: clamp(1.5rem, 2.2vw, 2.25rem);
-  margin-bottom: 0.6rem;
-}
-
-.siguiente a:hover .siguiente__titulo,
-.siguiente a:focus-visible .siguiente__titulo {
-  transform: translateX(clamp(0.5rem, 1.5vw, 1.5rem));
-}
-
-@media (max-width: 899px) {
-  .siguiente__meta {
-    grid-column: 1 / -1;
-  }
-
-  .siguiente__titulo {
-    grid-column: 1 / 11;
-  }
-
-  .siguiente .flecha {
-    grid-column: 11 / -1;
-  }
 }
 
 /* ---------- Pie ---------- */
@@ -1193,24 +953,6 @@ a:focus-visible > .flecha--diagonal {
 .pie {
   background: var(--marfil);
   color: var(--tinta);
-  --linea: rgba(23, 20, 15, 0.2);
-  --tinta-2: #5a544b;
-  --acento: #a8452a;
-}
-
-.pie ::selection {
-  background: var(--marfil);
-  color: var(--tinta);
-}
-
-.pie__llamado {
-  padding-block: var(--aire-chico) clamp(2rem, 4vw, 4rem);
-}
-
-.pie__grande .flecha {
-  width: 0.55em;
-  height: 0.55em;
-  stroke-width: 0.6;
 }
 
 .pie__cols {
@@ -1220,10 +962,6 @@ a:focus-visible > .flecha--diagonal {
 }
 
 .pie__col {
-  grid-column: span 3;
-}
-
-.pie__col--ancha {
   grid-column: span 3;
 }
 
@@ -1264,7 +1002,7 @@ a:focus-visible > .flecha--diagonal {
 }
 
 .pie__base a {
-  color: var(--marfil);
+  color: var(--tinta);
 }
 
 @media (max-width: 899px) {
@@ -1279,61 +1017,7 @@ a:focus-visible > .flecha--diagonal {
   }
 }
 
-.pie__llamado {
-  position: relative;
-  overflow: hidden;
-  margin-bottom: var(--aire-chico);
-  padding: clamp(2.25rem, 6vw, 5.5rem);
-  border-radius: 28px;
-  background: var(--tinta);
-  color: var(--marfil);
-  --tinta-2: rgba(243, 238, 228, 0.66);
-  --acento: #d98a6c;
-}
-
-.pie__grande {
-  align-items: center;
-  gap: 0.25em;
-  font-family: var(--sans);
-  text-decoration: none;
-  display: block;
-  max-width: 15em;
-  margin-top: 1rem;
-  font-size: clamp(2rem, 4.4vw, 3.5rem);
-  font-weight: 300;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-}
-
-.pie__texto {
-  max-width: 30em;
-  margin-top: 1.25rem;
-  color: var(--tinta-2);
-  font-weight: 300;
-}
-
-.pie__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 2rem;
-}
-
-.pie__llamado .cta--linea:hover {
-  background: var(--marfil);
-  border-color: var(--marfil);
-  color: var(--tinta);
-}
-
-.pie__pulso {
-  position: absolute;
-  right: -2rem;
-  top: 1.5rem;
-  width: min(520px, 70%);
-  opacity: 0.22;
-  pointer-events: none;
-}
-
+/* Trazo de electrocardiograma de la tarjeta oscura de Contacto. */
 .pulso__trazo {
   stroke: var(--marfil);
   stroke-width: 2;
@@ -1621,40 +1305,11 @@ html.intro-salta [data-linea]::before {
   transition: none !important;
 }
 
-/* ---------- Transición entre páginas: la nueva sube como una hoja ---------- */
-
-@keyframes pagina-sale {
-  to {
-    opacity: 0.25;
-    transform: translateY(-1.5rem);
-  }
-}
-
-@keyframes pagina-entra {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
 /* ---------- Animaciones ligadas al scroll (mejora progresiva) ---------- */
 
 @keyframes progreso {
   to {
     transform: scaleX(1);
-  }
-}
-
-@keyframes paralaje {
-  from {
-    transform: translateY(-7%) scale(1.16);
-  }
-
-  to {
-    transform: translateY(7%) scale(1.16);
   }
 }
 
@@ -1673,11 +1328,6 @@ html.intro-salta [data-linea]::before {
     .cab::after {
       animation: progreso linear both;
       animation-timeline: scroll(root block);
-    }
-
-    .foto--real[data-paralaje] {
-      animation: paralaje linear both;
-      animation-timeline: view();
     }
   }
 }
@@ -1738,9 +1388,7 @@ html.intro-salta [data-linea]::before {
 
 @media print {
   .cab,
-  .menu,
-  .pie__llamado,
-  .siguiente {
+  .menu {
     display: none;
   }
 
@@ -1790,7 +1438,6 @@ button {
 }
 
 .chip,
-.plantel__persona,
 .foto,
 .mapa iframe {
   transition:

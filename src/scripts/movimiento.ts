@@ -1,8 +1,7 @@
-/* Efectos que siguen al cursor: luz en las tarjetas, botones con imán, retrato
-   que se inclina y foto del equipo que acompaña al puntero.
+/* Efectos que siguen al cursor: luz en las tarjetas, botones con imán y retrato
+   que se inclina.
    Solo se activan con mouse o trackpad y si la persona no pidió menos movimiento. */
 
-let activo = false;
 let cuadro = 0;
 let ultimo: PointerEvent | undefined;
 let iman: HTMLElement | undefined;
@@ -27,7 +26,7 @@ function aplicar() {
   const destino = e.target instanceof Element ? e.target : null;
 
   // Luz: un resplandor sigue al cursor dentro de la tarjeta.
-  const luz = destino?.closest<HTMLElement>('.tarjeta, .pie__llamado');
+  const luz = destino?.closest<HTMLElement>('.tarjeta');
   if (luz) {
     const caja = luz.getBoundingClientRect();
     luz.style.setProperty('--mx', `${Math.round(e.clientX - caja.left)}px`);
@@ -60,26 +59,12 @@ function aplicar() {
       retrato.style.setProperty('--rx', `${(ny * -5).toFixed(2)}deg`);
     }
   }
-
-  // Equipo: la foto acompaña al cursor a lo largo de la fila.
-  const fila = destino?.closest<HTMLElement>('[data-sigue]');
-  if (fila) {
-    const caja = fila.getBoundingClientRect();
-    fila.style.setProperty('--fx', entre((e.clientX - caja.left) / caja.width, 0.36, 0.9).toFixed(3));
-  }
 }
 
 export function movimiento() {
-  // Al cambiar de página el botón anterior ya no existe.
-  iman = undefined;
-  imanX = 0;
-  imanY = 0;
-
-  if (activo) return;
   const fino = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!fino || quieto) return;
-  activo = true;
 
   window.addEventListener(
     'pointermove',

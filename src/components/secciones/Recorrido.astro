@@ -1,0 +1,406 @@
+---
+/* Formación y experiencia en una sola línea de tiempo: cada año es un hito y
+   su tarjeta reúne lo que se estudió y lo que se trabajó desde ese año. */
+import Rodillo from '../Rodillo.astro';
+import Seccion from '../Seccion.astro';
+import { seccion } from '../../data/sitio';
+import { recorrido, type Etapa } from '../../data/recorrido';
+
+const s = seccion('formacion-y-experiencia');
+
+const etapas = [
+  ...recorrido.formacion.map((e) => ({ ...e, ambito: 'Formación' as const })),
+  ...recorrido.experiencia.map((e) => ({ ...e, ambito: 'Experiencia' as const })),
+];
+const anios = [...new Set(etapas.map((e) => e.desde))].sort();
+const hitos = anios.map((anio) => ({ anio, etapas: etapas.filter((e) => e.desde === anio) }));
+
+/** Período de una etapa. Vacío si es de un solo año: ya se lee al costado. */
+const periodo = (e: Etapa, ambito: string) => {
+  if (e.hasta) return `${e.desde} — ${e.hasta}`;
+  if (e.enCurso) return ambito === 'Formación' ? 'En curso' : `${e.desde} — Hoy`;
+  return '';
+};
+---
+
+<Seccion numero={s.numero} titulo={s.nombre} id={s.id} encabezado={recorrido.titular} intro={recorrido.intro}>
+  <div class="tiempo">
+    <ol class="tiempo__lista" data-tiempo>
+      {
+        hitos.map((h) => (
+          <li class="hito" data-hito>
+            <h3 class="hito__anio" data-aparece>
+              <time datetime={h.anio}>
+                <Rodillo texto={h.anio} />
+              </time>
+            </h3>
+            <span class="hito__nodo" data-nodo aria-hidden="true" />
+            <div class="hito__cuerpo tarjeta" data-aparece style="--i:1">
+              <ul class="etapas goteo">
+                {h.etapas.map((e, j) => (
+                  <li class="etapa" style={`--j:${j}`}>
+                    <p class="etapa__meta">
+                      <span class:list={['etapa__ambito', 'etiqueta', { 'etapa__ambito--trabajo': e.ambito === 'Experiencia' }]}>
+                        {e.tipo ? `${e.ambito} · ${e.tipo}` : e.ambito}
+                      </span>
+                      {periodo(e, e.ambito) && <span class="etapa__periodo">{periodo(e, e.ambito)}</span>}
+                    </p>
+                    <h4 class="etapa__titulo">{e.titulo}</h4>
+                    <p class="chico tenue">{e.institucion}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="tiempo__hoy etiqueta" data-aparece>Hoy</p>
+  </div>
+</Seccion>
+
+<style>
+  /* ---------- Línea de tiempo ----------
+     Eje vertical con un pulso que baja con el scroll. Cada año es una tarjeta
+     que entra desde el costado; el año entra rodando dígito por dígito. */
+  .tiempo {
+    --pad: clamp(1rem, 1.6vw, 1.5rem);
+    --anio: clamp(2.75rem, 5vw, 4.5rem);
+    --sep: clamp(1.5rem, 4vw, 4rem);
+    /* Posición horizontal del eje y altura del nodo dentro de cada hito. */
+    --eje: calc((100% + var(--canal)) / 12 * 3 - var(--canal) / 2);
+    --nodo-y: calc(var(--pad) + 1.6rem + var(--anio) * 0.4);
+  }
+
+  .tiempo__lista {
+    position: relative;
+  }
+
+  /* Trazo de acento: crece desde el primer nodo hasta el centro de la pantalla. */
+  .tiempo__lista::after {
+    content: '';
+    position: absolute;
+    top: var(--nodo-y);
+    bottom: 0;
+    left: var(--eje);
+    width: 1px;
+    background: var(--acento);
+    transform: scaleY(0);
+    transform-origin: top center;
+    pointer-events: none;
+  }
+
+  /* El pulso: un punto que late en la punta del trazo. */
+  .tiempo__lista::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    top: var(--nodo-y);
+    left: var(--eje);
+    display: none;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--acento);
+    pointer-events: none;
+  }
+
+  @keyframes tiempo-baja {
+    to {
+      top: 100%;
+    }
+  }
+
+  @keyframes tiempo-halo {
+    0% {
+      box-shadow:
+        0 0 0 0 rgba(168, 69, 42, 0.5),
+        0 0 0 0 rgba(168, 69, 42, 0.28);
+    }
+
+    70%,
+    100% {
+      box-shadow:
+        0 0 0 10px rgba(168, 69, 42, 0),
+        0 0 0 22px rgba(168, 69, 42, 0);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* La línea de tiempo se mide contra el centro de la pantalla. El trazo y el
+         pulso empiezan en el primer nodo, así la punta coincide siempre con el centro. */
+      .tiempo__lista {
+        view-timeline: --tiempo block;
+        view-timeline-inset: 50% 50%;
+      }
+
+      .tiempo__lista::after {
+        animation: crecer linear both;
+        animation-timeline: --tiempo;
+        animation-range: var(--nodo-y) 100%;
+      }
+
+      .tiempo__lista::before {
+        display: block;
+        animation:
+          tiempo-baja linear both,
+          tiempo-halo 1.6s ease-out infinite;
+        animation-timeline: --tiempo, auto;
+        animation-range: var(--nodo-y) 100%, normal;
+      }
+    }
+  }
+
+  .hito {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--canal);
+    align-items: start;
+    padding-block: var(--pad);
+  }
+
+  /* La línea vertical: un tramo por hito, así queda continua. */
+  .hito::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--eje);
+    width: 1px;
+    background: var(--linea);
+  }
+
+  .hito:first-child::before {
+    top: var(--nodo-y);
+  }
+
+  .hito__nodo {
+    position: absolute;
+    top: var(--nodo-y);
+    left: var(--eje);
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5px;
+    border: 1px solid var(--tinta-2);
+    border-radius: 50%;
+    background: var(--marfil);
+    transition:
+      background-color 0.5s ease,
+      border-color 0.5s ease,
+      box-shadow 0.5s ease;
+  }
+
+  /* Conector entre el nodo y la tarjeta: se dibuja cuando la tarjeta entra. */
+  .hito__nodo::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 1px);
+    width: calc(var(--sep) - 7px);
+    height: 1px;
+    background: var(--linea);
+    transform-origin: left center;
+    transition:
+      transform 0.7s var(--curva) 0.25s,
+      background-color 0.5s ease;
+  }
+
+  /* Onda que se expande desde el nodo del hito activo. */
+  .hito__nodo::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--acento);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .hito__anio {
+    grid-column: 1 / 4;
+    padding-top: 1.6rem;
+    padding-right: var(--sep);
+    text-align: right;
+    font-size: var(--anio);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .hito__anio time {
+    /* Los años todavía no alcanzados quedan apagados. */
+    color: color-mix(in srgb, var(--tinta) 26%, var(--marfil));
+    transition: color 0.7s ease;
+  }
+
+  .hito__cuerpo {
+    grid-column: 4 / -1;
+    margin-left: var(--sep);
+  }
+
+  /* ---------- Etapas dentro de cada año ---------- */
+  .etapas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2rem 2.5rem;
+  }
+
+  .etapa__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.9rem;
+    /* Mismo alto con o sin período: así los títulos de una fila quedan alineados. */
+    line-height: 1.5rem;
+  }
+
+  .etapa__ambito {
+    font-size: 0.75rem;
+    line-height: inherit;
+    letter-spacing: 0.12em;
+    color: var(--tinta-2);
+  }
+
+  /* Punto lleno: experiencia. Punto vacío: formación. */
+  .etapa__ambito::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 0.65rem;
+    border: 1px solid var(--acento);
+    border-radius: 50%;
+    vertical-align: 0.06em;
+  }
+
+  .etapa__ambito--trabajo::before {
+    background: var(--acento);
+  }
+
+  .etapa__periodo {
+    font-size: 0.8125rem;
+    color: var(--acento);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .etapa__titulo {
+    margin-block: 0.4rem 0.3rem;
+    font-weight: 300;
+    font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* --- Estados que marca el script --- */
+  .hito.recorrido .hito__anio time {
+    color: var(--tinta);
+  }
+
+  .hito.recorrido .hito__nodo {
+    background: var(--acento);
+    border-color: var(--acento);
+  }
+
+  .hito.activo .hito__anio time {
+    color: var(--acento);
+  }
+
+  .hito.activo .hito__nodo {
+    background: var(--acento);
+    border-color: var(--acento);
+    box-shadow: 0 0 0 5px rgba(168, 69, 42, 0.14);
+  }
+
+  .hito.activo .hito__nodo::before {
+    background: var(--acento);
+  }
+
+  .hito.activo .hito__cuerpo {
+    translate: 0 -4px;
+    border-color: var(--tinta);
+    box-shadow: 0 34px 60px -34px rgba(23, 20, 15, 0.32);
+  }
+
+  /* Cierre de la línea: el pulso descansa en «Hoy». */
+  .tiempo__hoy {
+    width: max-content;
+    margin-left: var(--eje);
+    padding-top: 1.1rem;
+    translate: -50% 0;
+    color: var(--tinta-2);
+    transition-property: opacity, transform, color;
+  }
+
+  .tiempo__lista.completa + .tiempo__hoy {
+    color: var(--acento);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* El año solo se funde: el movimiento lo hacen los dígitos. */
+    :global(.js) .hito__anio[data-aparece] {
+      transform: none;
+    }
+
+    /* La tarjeta entra desde el costado. */
+    :global(.js) .hito__cuerpo[data-aparece]:not(.visible) {
+      transform: translateX(3rem);
+    }
+
+    :global(.js) .hito:not(:has(.hito__cuerpo.visible)) .hito__nodo::before {
+      transform: scaleX(0);
+    }
+
+    .hito.activo .hito__nodo::after {
+      animation: onda 1.6s var(--curva) infinite;
+    }
+  }
+
+  @media (max-width: 799px) {
+    .tiempo {
+      --pad: 1.4rem;
+      --anio: clamp(2.5rem, 11vw, 3.25rem);
+      --eje: 0px;
+      --nodo-y: calc(var(--pad) + var(--anio) * 0.4);
+    }
+
+    .hito {
+      grid-template-columns: 1fr;
+      padding-left: 1.75rem;
+    }
+
+    .hito__nodo::before {
+      display: none;
+    }
+
+    .hito__anio,
+    .hito__cuerpo {
+      grid-column: 1 / -1;
+      margin-left: 0;
+      text-align: left;
+    }
+
+    .hito__anio {
+      padding: 0;
+    }
+
+    .hito__cuerpo {
+      margin-top: 1.1rem;
+    }
+
+    .tiempo__hoy {
+      translate: none;
+      padding-left: 1.75rem;
+      padding-top: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :global(.js) .hito__cuerpo[data-aparece]:not(.visible) {
+        transform: translateX(1.5rem);
+      }
+    }
+  }
+</style>

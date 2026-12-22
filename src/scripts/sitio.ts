@@ -1,15 +1,67 @@
-/* Comportamiento del sitio. Se vuelve a ejecutar en cada cambio de página. */
+/* Comportamiento del sitio. */
 
 import { movimiento } from './movimiento';
 
-let observadorApariciones: IntersectionObserver | undefined;
-let escuchaTiempo: (() => void) | undefined;
-let fijarMenu: ((abierto: boolean) => void) | undefined;
-let menuAbierto = false;
+/** Ejecuta la medición ahora y en cada scroll o cambio de tamaño, una vez por cuadro. */
+function alDesplazar(medir: () => void) {
+  let pendiente = false;
+  const pedir = () => {
+    if (pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(() => {
+      pendiente = false;
+      medir();
+    });
+  };
+  window.addEventListener('scroll', pedir, { passive: true });
+  window.addEventListener('resize', pedir);
+  medir();
+}
 
 /* ---------- Cabecera: gana sombra apenas se empieza a bajar ---------- */
 function cabecera() {
-  document.querySelector<HTMLElement>('[data-cab]')?.classList.toggle('con-linea', window.scrollY > 8);
+  const cab = document.querySelector<HTMLElement>('[data-cab]');
+  alDesplazar(() => cab?.classList.toggle('con-linea', window.scrollY > 8));
+}
+
+/* ---------- Sección actual: marca su enlace y desliza la pestaña del menú ----------
+   La actual es la última sección que ya pasó el 40 % de la pantalla; al llegar al
+   final de la página, la última. */
+function seccionActual() {
+  const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('[data-ancla]')];
+  const pestanas = document.querySelector<HTMLElement>('[data-pestanas]');
+  const secciones = [...new Set(enlaces.map((a) => a.dataset.ancla!))]
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => el !== null);
+  if (!secciones.length) return;
+
+  let actual = '';
+  const ubicarPestana = () => {
+    const enlace = pestanas?.querySelector<HTMLElement>('[aria-current]');
+    if (!pestanas || !enlace) return;
+    pestanas.style.setProperty('--px', `${enlace.offsetLeft}px`);
+    pestanas.style.setProperty('--pw', `${enlace.offsetWidth}px`);
+    pestanas.classList.add('lista');
+  };
+
+  const medir = () => {
+    const corte = window.innerHeight * 0.4;
+    const alFinal = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    const vista = alFinal
+      ? secciones[secciones.length - 1]
+      : (secciones.filter((s) => s.getBoundingClientRect().top <= corte).pop() ?? secciones[0]);
+    if (vista.id === actual) return;
+    actual = vista.id;
+    enlaces.forEach((a) => {
+      if (a.dataset.ancla === actual) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+    ubicarPestana();
+  };
+
+  alDesplazar(medir);
+  window.addEventListener('resize', ubicarPestana);
+  document.fonts?.ready.then(ubicarPestana);
 }
 
 /* ---------- Menú a pantalla completa ---------- */
@@ -18,8 +70,9 @@ function menu() {
   const panel = document.querySelector<HTMLElement>('[data-menu]');
   if (!boton || !panel) return;
 
-  fijarMenu = (abierto: boolean) => {
-    menuAbierto = abierto;
+  let abierto = false;
+  const fijar = (valor: boolean) => {
+    abierto = valor;
     panel.classList.toggle('abierto', abierto);
     panel.toggleAttribute('inert', !abierto);
     boton.setAttribute('aria-expanded', String(abierto));
@@ -27,10 +80,18 @@ function menu() {
     document.documentElement.classList.toggle('sin-scroll', abierto);
   };
 
-  fijarMenu(false);
-  boton.addEventListener('click', () => fijarMenu?.(!menuAbierto));
+  boton.addEventListener('click', () => fijar(!abierto));
   panel.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('a')) fijarMenu?.(false);
+    if ((e.target as HTMLElement).closest('a')) fijar(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !abierto) return;
+    fijar(false);
+    boton.focus();
+  });
+  // Mismo corte que el menú de escritorio en global.css.
+  window.matchMedia('(min-width: 1180px)').addEventListener('change', (e) => {
+    if (e.matches) fijar(false);
   });
 }
 
@@ -68,13 +129,12 @@ function partirEnPalabras() {
 
 /* ---------- Apariciones al hacer scroll ---------- */
 function apariciones() {
-  observadorApariciones?.disconnect();
   const elementos = document.querySelectorAll<HTMLElement>('[data-aparece], [data-linea], [data-palabras], [data-pulso]');
   if (!('IntersectionObserver' in window)) {
     elementos.forEach((el) => el.classList.add('visible'));
     return;
   }
-  observadorApariciones = new IntersectionObserver(
+  const observador = new IntersectionObserver(
     (entradas, obs) => {
       for (const entrada of entradas) {
         if (!entrada.isIntersecting) continue;
@@ -89,7 +149,7 @@ function apariciones() {
   elementos.forEach((el) => {
     const caja = el.getBoundingClientRect();
     if (caja.top < alto && caja.bottom > 0) el.classList.add('visible');
-    else observadorApariciones!.observe(el);
+    else observador.observe(el);
   });
 }
 
@@ -97,19 +157,12 @@ function apariciones() {
    El hito activo es el último cuyo nodo ya cruzó el centro de la pantalla (el primero,
    mientras no se haya empezado a bajar). Los anteriores quedan como recorridos. */
 function lineaDeTiempo() {
-  if (escuchaTiempo) {
-    window.removeEventListener('scroll', escuchaTiempo);
-    window.removeEventListener('resize', escuchaTiempo);
-    escuchaTiempo = undefined;
-  }
   const lista = document.querySelector<HTMLElement>('[data-tiempo]');
   const items = [...document.querySelectorAll<HTMLElement>('[data-hito]')];
   if (!lista || !items.length) return;
   const nodos = items.map((el) => el.querySelector<HTMLElement>('[data-nodo]') ?? el);
 
-  let pendiente = false;
-  const medir = () => {
-    pendiente = false;
+  alDesplazar(() => {
     const centro = window.innerHeight / 2;
     let ultimo = 0;
     nodos.forEach((nodo, i) => {
@@ -121,16 +174,7 @@ function lineaDeTiempo() {
     const enCurso = lista.getBoundingClientRect().bottom > centro;
     items.forEach((el, i) => el.classList.toggle('activo', enCurso && i === ultimo));
     lista.classList.toggle('completa', !enCurso);
-  };
-
-  escuchaTiempo = () => {
-    if (pendiente) return;
-    pendiente = true;
-    requestAnimationFrame(medir);
-  };
-  window.addEventListener('scroll', escuchaTiempo, { passive: true });
-  window.addEventListener('resize', escuchaTiempo);
-  medir();
+  });
 }
 
 /* ---------- Formulario de contacto ---------- */
@@ -216,28 +260,12 @@ function apertura() {
   gestos.forEach((g) => window.addEventListener(g, saltar, { passive: true }));
 }
 
-let escuchaGlobal = false;
-
-document.addEventListener('astro:page-load', () => {
-  cabecera();
-  menu();
-  partirEnPalabras();
-  apariciones();
-  lineaDeTiempo();
-  formulario();
-  apertura();
-  movimiento();
-
-  if (!escuchaGlobal) {
-    window.addEventListener('scroll', cabecera, { passive: true });
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || !menuAbierto) return;
-      fijarMenu?.(false);
-      document.querySelector<HTMLButtonElement>('[data-menu-boton]')?.focus();
-    });
-    window.matchMedia('(min-width: 1100px)').addEventListener('change', (e) => {
-      if (e.matches) fijarMenu?.(false);
-    });
-    escuchaGlobal = true;
-  }
-});
+cabecera();
+seccionActual();
+menu();
+partirEnPalabras();
+apariciones();
+lineaDeTiempo();
+formulario();
+apertura();
+movimiento();

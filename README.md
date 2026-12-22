@@ -1,6 +1,6 @@
 # Dra. Eva Herrera Bravo — sitio web
 
-Sitio de varias páginas hecho con [Astro](https://astro.build). Genera HTML estático: se puede publicar en cualquier hosting.
+Landing de una sola página hecha con [Astro](https://astro.build). Genera HTML estático: se puede publicar en cualquier hosting.
 
 ## Cómo verlo
 
@@ -32,12 +32,11 @@ Todo el texto vive en `src/data/`. No hace falta tocar el diseño.
 
 | Archivo          | Qué contiene                                                             |
 | ---------------- | ------------------------------------------------------------------------ |
-| `sitio.ts`       | Nombre, especialidad, matrículas, bajada de la portada, menú y títulos   |
+| `sitio.ts`       | Nombre, especialidad, matrículas, bajada de la portada y menú            |
 | `sobre.ts`       | Presentación, biografía, filosofía de atención, cita, ficha              |
-| `formacion.ts`   | Línea de tiempo, cursos, certificaciones, sociedades científicas         |
-| `experiencia.ts` | Trayectoria, instituciones, áreas de práctica, procedimientos, docencia  |
-| `equipo.ts`      | Integrantes del equipo (los cinco actuales son ficticios)                |
-| `lugares.ts`     | Consultorios (dirección, días, horarios, coberturas, mapa) y teleconsulta |
+| `recorrido.ts`   | Formación y experiencia: dos listas que se ven en una línea de tiempo    |
+| `practica.ts`    | Áreas de práctica y procedimientos                                       |
+| `lugares.ts`     | Consultorios (dirección, días, horarios, coberturas, mapa)               |
 | `contacto.ts`    | WhatsApp, email, redes y configuración del formulario                    |
 
 ### Datos pendientes
@@ -49,16 +48,24 @@ npm run pendientes
 ```
 
 Antes de publicar, ese comando tiene que responder «No quedan datos por completar».
-Ojo: los años de la línea de tiempo y de la trayectoria, los procedimientos y las
-coordenadas de los mapas también son de ejemplo, aunque no lleven la marca en el
-mismo renglón. Cada archivo lo aclara arriba.
+Ojo: los procedimientos y las coordenadas del mapa también hay que confirmarlos.
+Cada archivo lo aclara arriba.
+
+### Secciones y menú
+
+El orden es Inicio, Sobre mí, Formación y experiencia, Áreas de práctica, Dónde
+atiende y Contacto. El menú, el pie y la página 404 salen de la lista `secciones`
+de `src/data/sitio.ts`. Para agregar una sección: sumarla a esa lista, crear su
+archivo en `src/components/secciones/` y ponerlo en `src/pages/index.astro`.
+
+El sitio era de varias páginas. Las direcciones viejas (`/sobre-mi/`, `/contacto/`,
+etc.) llevan solas a su sección: están en `astro.config.mjs`, en `redirects`.
 
 ## Fotos
 
-Van en `src/assets/imagenes/`. Los nombres de archivo esperados y los tamaños
-sugeridos están en `src/assets/imagenes/LEEME.md`. Mientras una foto no exista,
-el sitio muestra un bloque de color con las iniciales. Las fotos se pasan a
-blanco y negro solas.
+El retrato va en `src/assets/imagenes/`. El nombre de archivo esperado y el tamaño
+sugerido están en `src/assets/imagenes/LEEME.md`. Mientras la foto no exista, el
+sitio muestra un bloque de color con las iniciales.
 
 ## Formulario de contacto
 
@@ -75,11 +82,10 @@ cada lugar en `src/data/lugares.ts`.
 ## Buscadores (SEO)
 
 - **Dominio:** se define en un solo lugar, `astro.config.mjs` (constante `DOMINIO`).
-  Con el dominio cargado, cada página lleva su URL canónica y su imagen para
+  Con el dominio cargado, el sitio lleva su URL canónica y su imagen para
   compartir, y se generan `sitemap-index.xml` y la línea `Sitemap:` de `robots.txt`.
   Sin dominio, nada de eso se publica.
-- **Título y descripción** de cada página: `src/data/sitio.ts` (`descripcion` de cada
-  página y la descripción general del sitio).
+- **Descripción:** `src/data/sitio.ts`, campo `descripcion`.
 - **Datos estructurados:** la portada publica la ficha de la médica (nombre,
   especialidad, email, consultorio, días y horarios) en el formato que leen los
   buscadores. Sale sola de `src/data/`; los datos que digan `[COMPLETAR]` no se
@@ -95,9 +101,10 @@ cada lugar en `src/data/lugares.ts`.
 | Carpeta            | Qué contiene                                                          |
 | ------------------ | --------------------------------------------------------------------- |
 | `src/data/`        | Todo el contenido. Es lo único que hace falta tocar para editar textos |
-| `src/pages/`       | Una página por archivo, con sus estilos propios al final               |
-| `src/layouts/`     | `Base.astro`: la estructura común a todas las páginas                  |
-| `src/components/`  | Piezas compartidas (cabecera, pie, folio, sección, foto, mapa, SEO)    |
+| `src/pages/`       | `index.astro` (la landing) y `404.astro`                               |
+| `src/components/secciones/` | Una sección por archivo, con sus estilos propios al final     |
+| `src/layouts/`     | `Base.astro`: la estructura común a la landing y la 404                |
+| `src/components/`  | Piezas compartidas (cabecera, pie, sección, foto, mapa, SEO)           |
 | `src/lib/`         | Utilidades: enlaces, fotos y datos para buscadores                     |
 | `src/scripts/`     | `sitio.ts` (comportamiento) y `movimiento.ts` (efectos con el cursor)  |
 | `src/styles/`      | `global.css` (sistema de diseño) y `movimiento.css` (animaciones)      |
@@ -112,7 +119,6 @@ está al principio del archivo.
 - Tipografía: Inter en pesos livianos, servida desde el propio sitio.
 - El punto que late en la cabecera es la clase `latido`; se puede reutilizar en
   cualquier otro lugar.
-- Páginas: `src/pages/`. Piezas compartidas: `src/components/`.
 - Las animaciones se desactivan solas si la persona tiene activada la opción
   «reducir movimiento» en su sistema.
 
@@ -121,23 +127,24 @@ está al principio del archivo.
 - **Apertura:** la primera vez que alguien entra en la sesión, un latido se traza en el centro,
   la línea se extiende y la pantalla se abre en dos. Dura unos 2,7 segundos y se saltea con un
   clic, una tecla o el scroll. Tiempos y colores: `src/styles/global.css`, bloque «Apertura».
-- **Entre páginas:** la página nueva sube como una hoja sobre la anterior, y la pestaña activa
-  del menú se desliza hasta la nueva.
-- **Pulso:** una franja con el trazo de un electrocardiograma abre cada página
-  (`src/components/Pulso.astro`).
+- **Menú:** la pestaña oscura se desliza hasta la sección que se está viendo, y al hacer clic
+  la página baja con suavidad.
+- **Pulso:** una franja con el trazo de un electrocardiograma cierra la portada
+  (`src/components/Pulso.astro`), y otro trazo cruza la tarjeta oscura de Contacto.
+- **Línea de tiempo:** en Formación y experiencia, un pulso baja con el scroll y enciende cada año.
 - **Con el cursor:** las tarjetas se iluminan donde está el cursor, los botones se le acercan,
-  el retrato de la portada se inclina y la foto de cada integrante del equipo lo acompaña.
+  y el retrato de la portada se inclina.
   Todo eso vive en `src/scripts/movimiento.ts` y `src/styles/movimiento.css`, y no corre en
   pantallas táctiles.
 - **Al hacer scroll:** los textos grandes entran palabra por palabra, las líneas
-  se dibujan, las fotos y los mapas se descubren con una cortina, y la cabecera
+  se dibujan, el retrato se descubre con una cortina, y la cabecera
   muestra una barra fina de progreso.
 - **Ligadas al scroll** (trazo de la línea de tiempo, barra de progreso): funcionan en Chrome, Edge y Safari recientes. En
   navegadores que no las soportan, esos elementos quedan quietos y se ven bien.
 - Para usarlas en contenido nuevo alcanza con un atributo en la etiqueta:
   `data-aparece`, `data-aparece="cortina"`, `data-palabras` o `data-linea`.
-  Dos clases más: `fila-viva` (fila que responde al cursor) y `goteo` (los ítems de una
-  lista entran uno detrás del otro; cada ítem lleva `style="--j:N"`).
+  Una clase más: `goteo` (los ítems de una lista entran uno detrás del otro; cada ítem
+  lleva `style="--j:N"`).
 
 ## Antes de publicar
 

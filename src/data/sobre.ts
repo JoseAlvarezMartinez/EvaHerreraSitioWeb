@@ -9,14 +9,14 @@ export const sobre = {
   foto: 'dra-eva-herrera-bravo.jpg',
   iniciales: 'EHB',
 
-  // Frase grande que abre la página y también la portada.
+  // Frase grande que abre la sección.
   presentacion:
     'Soy cirujana general. Me dedico a que cada paciente entienda qué tiene, qué opciones hay y qué puede esperar de cada una.',
 
   // Biografía. Un párrafo por elemento.
   bio: [
     'Me recibí de médica en la Universidad Central del Ecuador e hice la residencia en Cirugía General en el Hospital Zonal de Agudos Magdalena V. de Martínez.',
-    'Desde entonces trabajo en unidades hospitalarias tanto provinciales como municipales, donde opero y atiendo consultorio. También atiendo por teleconsulta a pacientes que viven lejos o que necesitan una segunda opinión.',
+    'Desde entonces trabajo en unidades hospitalarias tanto provinciales como municipales, donde opero y atiendo consultorio.',
     'Una cirugía no empieza en el quirófano. Empieza en la primera consulta, cuando nos sentamos a hablar. Por eso le doy a esa conversación el tiempo que necesita.',
   ],
 
@@ -51,7 +51,7 @@ export const sobre = {
   ficha: [
     { etiqueta: 'Especialidad', valor: 'Cirugía general' },
     { etiqueta: 'Matrícula', valor: 'M.N. 174677 · M.P. 457551' },
-    { etiqueta: 'Atención', valor: 'Consultorio y teleconsulta' },
+    { etiqueta: 'Atención', valor: 'Consultorio en Garín' },
     { etiqueta: 'Idiomas', valor: 'Español' },
   ],
 };

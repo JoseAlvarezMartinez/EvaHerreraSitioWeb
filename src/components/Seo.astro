@@ -7,7 +7,7 @@ import { getImage } from 'astro:assets';
 import { sitio } from '../data/sitio';
 import { sobre } from '../data/sobre';
 import { buscarFoto } from '../lib/fotos';
-import { datosDeLaMedica, datosDeLaRuta, datosDelSitio, firma, urlAbsoluta } from '../lib/seo';
+import { datosDeLaMedica, datosDelSitio, firma, urlAbsoluta } from '../lib/seo';
 
 interface Props {
   /** Título de la página. Vacío en la portada. */
@@ -20,7 +20,6 @@ const { titulo, descripcion, noIndexar = false } = Astro.props;
 
 const base = Astro.site;
 const ruta = Astro.url.pathname;
-const esPortada = ruta === '/';
 const tituloCompleto = titulo ? `${titulo} — ${firma}` : `${firma} — ${sitio.especialidad}`;
 const canonica = noIndexar ? undefined : urlAbsoluta(ruta, base);
 
@@ -42,16 +41,9 @@ const compartir = retrato
 const imagen = compartir ? urlAbsoluta(compartir.src, base) : undefined;
 
 const estructurados: object[] = [];
-if (esPortada) {
+if (!noIndexar) {
   estructurados.push(datosDeLaMedica(base, imagen));
   if (base) estructurados.push(datosDelSitio(base));
-} else if (base && titulo && !noIndexar) {
-  estructurados.push(
-    datosDeLaRuta(base, [
-      { nombre: 'Inicio', ruta: '/' },
-      { nombre: titulo, ruta },
-    ]),
-  );
 }
 ---
 

@@ -1,0 +1,158 @@
+---
+/* Sobre mí: presentación, biografía, ficha, forma de atender y cita. */
+import Seccion from '../Seccion.astro';
+import { sitio, seccion } from '../../data/sitio';
+import { sobre } from '../../data/sobre';
+
+const s = seccion('sobre-mi');
+---
+
+<Seccion numero={s.numero} titulo={s.nombre} id={s.id} suave encabezado={sobre.presentacion}>
+  <div class="perfil">
+    <div class="perfil__bio" data-aparece>
+      {sobre.bio.map((parrafo) => <p class="texto">{parrafo}</p>)}
+    </div>
+    <dl class="datos perfil__ficha" data-aparece style="--i:2">
+      {
+        sobre.ficha.map((d) => (
+          <div>
+            <dt class="etiqueta">{d.etiqueta}</dt>
+            <dd>{d.valor}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+
+  <h3 class="principios__titulo titulo-m" data-palabras>Filosofía de atención</h3>
+  <ul class="principios">
+    {
+      sobre.filosofia.map((f, i) => (
+        <li class="principio" data-aparece data-linea style={`--i:${i * 2}`}>
+          <h4 class="titulo-s">{f.titulo}</h4>
+          <p class="chico tenue">{f.texto}</p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <figure class="cita">
+    <blockquote class="cita__texto">
+      <p data-palabras>«{sobre.cita}»</p>
+    </blockquote>
+    <figcaption class="cita__firma chico tenue" data-aparece style="--i:1">
+      {sitio.tratamiento} {sitio.nombreCompleto}
+    </figcaption>
+  </figure>
+</Seccion>
+
+<style>
+  /* La presentación es una frase larga: ocupa más ancho que los otros titulares. */
+  @media (min-width: 900px) {
+    :global(#sobre-mi .seccion__titular) {
+      grid-column: 1 / 11;
+    }
+  }
+
+  .perfil {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: calc(var(--canal) * 4);
+    row-gap: 2.5rem;
+    align-items: start;
+  }
+
+  .perfil__bio {
+    font-size: 1.0625rem;
+  }
+
+  /* ---------- Filosofía de atención ---------- */
+  .principios__titulo {
+    margin-top: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .principios {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.5rem var(--canal);
+    margin-top: 1.75rem;
+  }
+
+  .principio {
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--linea);
+  }
+
+  .principio p {
+    margin-top: 0.6rem;
+    max-width: 26em;
+  }
+
+  @media (max-width: 1023px) {
+    .principios {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 799px) {
+    .perfil {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 559px) {
+    .principios {
+      grid-template-columns: 1fr;
+      row-gap: 1.75rem;
+    }
+  }
+
+  /* ---------- Cita ---------- */
+  .cita {
+    margin-top: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .cita__texto {
+    max-width: 26em;
+    font-weight: 300;
+    font-size: clamp(1.5rem, 2.7vw, 2.25rem);
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .cita__firma {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .cita__firma::before {
+    content: '';
+    width: 3rem;
+    height: 1px;
+    background: var(--acento);
+  }
+
+  /* La cita se va entintando palabra por palabra a medida que se sube. */
+  @keyframes entintar {
+    from {
+      color: color-mix(in srgb, var(--tinta) 16%, transparent);
+    }
+
+    to {
+      color: var(--tinta);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .cita__texto :global(.palabra > span) {
+        animation: entintar linear both;
+        animation-timeline: view();
+        animation-range: cover calc(12% + var(--p, 0) * 0.8%) cover calc(22% + var(--p, 0) * 0.8%);
+      }
+    }
+  }
+</style>

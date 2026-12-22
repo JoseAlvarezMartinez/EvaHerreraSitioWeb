@@ -1,0 +1,114 @@
+---
+/* Áreas de práctica: en qué puede ayudar la doctora y qué procedimientos hace. */
+import Seccion from '../Seccion.astro';
+import { seccion } from '../../data/sitio';
+import { practica } from '../../data/practica';
+
+const s = seccion('areas-de-practica');
+---
+
+<Seccion numero={s.numero} titulo={s.nombre} id={s.id} suave encabezado={practica.titular} intro={practica.intro}>
+  <ul class="areas">
+    {
+      practica.areas.map((a, i) => (
+        <li class="tarjeta" data-aparece style={`--i:${i % 4}`}>
+          <h3 class="titulo-s">{a.nombre}</h3>
+          <p class="chico tenue">{a.descripcion}</p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="procedimientos grilla">
+    <header class="procedimientos__cab" data-aparece>
+      <h3 class="titulo-m">Procedimientos</h3>
+      <p class="chico tenue">{practica.notaProcedimientos}</p>
+    </header>
+    <div class="procedimientos__grupos">
+      {
+        practica.procedimientos.map((g, i) => (
+          <div data-aparece style={`--i:${i + 1}`}>
+            <h4 class="procedimientos__grupo">{g.grupo}</h4>
+            <ul class="filas goteo">
+              {g.items.map((item, j) => <li style={`--j:${j}`}>{item}</li>)}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</Seccion>
+
+<style>
+  .areas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--canal);
+  }
+
+  .areas .tarjeta {
+    padding: clamp(1.4rem, 2vw, 1.75rem);
+  }
+
+  @media (max-width: 1023px) {
+    .areas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 559px) {
+    .areas {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+  }
+
+  /* ---------- Procedimientos ---------- */
+  .procedimientos {
+    row-gap: 2rem;
+    margin-top: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .procedimientos__cab {
+    grid-column: 1 / 4;
+  }
+
+  .procedimientos__cab p {
+    margin-top: 0.5rem;
+  }
+
+  .procedimientos__grupos {
+    grid-column: 4 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem var(--canal);
+  }
+
+  .procedimientos__grupo {
+    padding-bottom: 0.8rem;
+    font-weight: 500;
+    font-size: 0.9375rem;
+  }
+
+  .procedimientos__grupos li {
+    padding-block: 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .procedimientos__grupos .filas li:last-child {
+    border-bottom: 0;
+  }
+
+  @media (max-width: 899px) {
+    .procedimientos__cab,
+    .procedimientos__grupos {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 699px) {
+    .procedimientos__grupos {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

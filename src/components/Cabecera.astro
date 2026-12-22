@@ -1,28 +1,24 @@
 ---
-import { sitio, paginas } from '../data/sitio';
-import { rutaNormalizada } from '../lib/enlaces';
+import { sitio, secciones, ancla } from '../data/sitio';
 import Flecha from './Flecha.astro';
 
-const actual = rutaNormalizada(Astro.url.pathname);
+/* La sección que se está viendo la marca src/scripts/sitio.ts con aria-current. */
 ---
 
-<header class="cab" data-cab transition:name="cabecera" transition:animate="none">
+<header class="cab" data-cab>
   <div class="marco cab__in">
-    <a class="cab__marca" href="/" aria-label={`${sitio.tratamiento} ${sitio.nombreCompleto}, inicio`}>
+    <a class="cab__marca" href={ancla('inicio')} aria-label={`${sitio.tratamiento} ${sitio.nombreCompleto}, inicio`}>
       <span class="latido" aria-hidden="true"></span>
       <span class="cab__nombre">{sitio.tratamiento} {sitio.nombreCompleto}</span>
     </a>
 
-    <nav class="cab__nav" aria-label="Páginas del sitio">
-      <ul>
-        <li>
-          <a href="/" aria-current={actual === '/' ? 'page' : undefined}>Inicio</a>
-        </li>
+    <nav class="cab__nav" aria-label="Secciones del sitio">
+      <ul data-pestanas>
         {
-          paginas.map((p) => (
+          secciones.map((s) => (
             <li>
-              <a href={p.ruta} aria-current={actual === p.ruta ? 'page' : undefined}>
-                {p.nombre}
+              <a href={ancla(s.id)} data-ancla={s.id}>
+                {s.nombre}
               </a>
             </li>
           ))
@@ -42,18 +38,12 @@ const actual = rutaNormalizada(Astro.url.pathname);
 <div class="menu" id="menu" data-menu inert>
   <nav aria-label="Menú completo">
     <ul class="menu__lista">
-      <li style="--i:0">
-        <a href="/" aria-current={actual === '/' ? 'page' : undefined}>
-          <span class="num">00</span>
-          <span>Inicio</span>
-        </a>
-      </li>
       {
-        paginas.map((p, i) => (
-          <li style={`--i:${i + 1}`}>
-            <a href={p.ruta} aria-current={actual === p.ruta ? 'page' : undefined}>
-              <span class="num">{p.numero}</span>
-              <span>{p.nombre}</span>
+        secciones.map((s, i) => (
+          <li style={`--i:${i}`}>
+            <a href={ancla(s.id)} data-ancla={s.id}>
+              <span class="num">{s.numero}</span>
+              <span>{s.nombre}</span>
             </a>
           </li>
         ))
@@ -65,6 +55,6 @@ const actual = rutaNormalizada(Astro.url.pathname);
       {sitio.cta.texto}
       <Flecha />
     </a>
-    <span class="etiqueta tenue">{sitio.modalidades}</span>
+    <span class="etiqueta tenue">{sitio.modalidad}</span>
   </div>
 </div>

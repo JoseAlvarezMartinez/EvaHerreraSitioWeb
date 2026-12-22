@@ -39,8 +39,8 @@ interface Consultorio {
 }
 
 export const lugares = {
-  intro:
-    'Atiendo en consultorio y por teleconsulta. Elegí lo que te quede más cómodo.',
+  titular: 'Dónde encontrarme.',
+  intro: 'Atiendo en consultorio, con turno previo.',
 
   consultorios: [
     {
@@ -83,23 +83,4 @@ export const lugares = {
       lng: 0,
     },
   ] satisfies Consultorio[],
-
-  teleconsulta: {
-    titulo: 'Teleconsulta',
-    descripcion:
-      'Una videollamada desde tu casa. Sirve para una primera consulta, para revisar estudios, para una segunda opinión o para controles que no requieren examen físico.',
-    pasos: [
-      'Pedís el turno por WhatsApp o por el formulario.',
-      'Recibís un enlace y las indicaciones de pago. [COMPLETAR: medios de pago.]',
-      'Te conectás a la hora acordada, con tus estudios a mano.',
-    ],
-    datos: [
-      { etiqueta: 'Días', valor: 'Lunes a sábados' },
-      { etiqueta: 'Horarios', valor: 'A coordinar' },
-      { etiqueta: 'Plataforma', valor: 'Videollamada de WhatsApp' },
-      { etiqueta: 'Cobertura', valor: '[COMPLETAR]' },
-    ],
-    aviso:
-      'La teleconsulta no reemplaza la atención de urgencia. Si el caso necesita examen físico, coordinamos una consulta presencial.',
-  },
 };

@@ -1,0 +1,145 @@
+---
+/* Dónde atiende: una ficha con mapa por consultorio. Los lugares marcados como
+   "proximamente" se muestran como anuncio, sin datos ni mapa. */
+import Flecha from '../Flecha.astro';
+import Mapa from '../Mapa.astro';
+import Seccion from '../Seccion.astro';
+import { sitio, seccion } from '../../data/sitio';
+import { lugares } from '../../data/lugares';
+import { enlaceMapa } from '../../lib/enlaces';
+
+const s = seccion('donde-atiende');
+---
+
+<Seccion numero={s.numero} titulo={s.nombre} id={s.id} encabezado={lugares.titular} intro={lugares.intro}>
+  <div class="lugares">
+    {
+      lugares.consultorios.map((l) =>
+        l.proximamente ? (
+          <article class="tarjeta pronto" data-aparece>
+            <p class="pronto__estado etiqueta">
+              <span class="latido" aria-hidden="true" />
+              {l.tipo}
+            </p>
+            <h3 class="titulo-m">{l.nombre}</h3>
+            <p class="chico tenue">{l.nota}</p>
+          </article>
+        ) : (
+          <article class="tarjeta lugar" data-aparece>
+            <div class="lugar__info">
+              <h3 class="titulo-m">{l.nombre}</h3>
+              <dl class="datos lugar__datos">
+                <div>
+                  <dt class="etiqueta">Dirección</dt>
+                  <dd>
+                    <address>
+                      {l.direccion}
+                      <br />
+                      <span class="tenue">{l.localidad}</span>
+                    </address>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="etiqueta">Días</dt>
+                  <dd>{l.dias}</dd>
+                </div>
+                <div>
+                  <dt class="etiqueta">Horarios</dt>
+                  <dd>{l.horarios}</dd>
+                </div>
+                <div>
+                  <dt class="etiqueta">Turnos</dt>
+                  <dd>{l.turnos}</dd>
+                </div>
+                <div>
+                  <dt class="etiqueta">Coberturas</dt>
+                  <dd>
+                    <ul>
+                      {l.obrasSociales.map((o) => (
+                        <li>{o}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              </dl>
+              {l.nota && <p class="chico tenue">{l.nota}</p>}
+              <div class="lugar__acciones">
+                <a class="cta" href={sitio.cta.destino}>
+                  {sitio.cta.texto}
+                  <Flecha />
+                </a>
+                <a class="cta cta--linea" href={enlaceMapa(l.lat, l.lng)} target="_blank" rel="noopener noreferrer">
+                  Cómo llegar
+                  <Flecha diagonal />
+                </a>
+              </div>
+            </div>
+            <div class="lugar__mapa">
+              <Mapa lat={l.lat} lng={l.lng} titulo={`Mapa de ${l.nombre}`} />
+            </div>
+          </article>
+        ),
+      )
+    }
+  </div>
+</Seccion>
+
+<style>
+  .lugares {
+    display: grid;
+    gap: var(--canal);
+  }
+
+  .lugar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .lugar__info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 3.4vw, 3rem);
+  }
+
+  .lugar__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: auto;
+  }
+
+  /* El mapa ocupa toda la mitad de la tarjeta. */
+  .lugar__mapa :global(.mapa) {
+    height: 100%;
+    min-height: 20rem;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .pronto {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 5fr) minmax(0, 5fr);
+    column-gap: var(--canal);
+    align-items: center;
+    padding: 1.75rem clamp(1.5rem, 3.4vw, 3rem);
+  }
+
+  .pronto__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--acento);
+  }
+
+  @media (max-width: 899px) {
+    .lugar,
+    .pronto {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

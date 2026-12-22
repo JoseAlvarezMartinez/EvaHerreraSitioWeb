@@ -64,19 +64,14 @@ main {
 
 /* ---------- Luz que sigue al cursor en las tarjetas ---------- */
 
-.tarjeta,
-.pie__llamado {
+.tarjeta {
   --mx: 50%;
   --my: 0%;
+  position: relative;
   isolation: isolate;
 }
 
-.tarjeta {
-  position: relative;
-}
-
-.tarjeta::before,
-.pie__llamado::before {
+.tarjeta::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -88,13 +83,11 @@ main {
   pointer-events: none;
 }
 
-.tarjeta--oscura::before,
-.pie__llamado::before {
+.tarjeta--oscura::before {
   background: radial-gradient(30rem circle at var(--mx) var(--my), rgba(217, 138, 108, 0.24), transparent 62%);
 }
 
-.tarjeta:hover::before,
-.pie__llamado:hover::before {
+.tarjeta:hover::before {
   opacity: 1;
 }
 
@@ -110,56 +103,6 @@ main {
     transform var(--hover),
     box-shadow var(--hover),
     translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-/* ---------- Filas que responden al cursor ---------- */
-
-.fila-viva,
-.js .fila-viva[data-aparece] {
-  position: relative;
-  padding-inline: 1.25rem;
-  transition:
-    opacity 0.65s var(--curva) calc(var(--i, 0) * 70ms),
-    transform 0.65s var(--curva) calc(var(--i, 0) * 70ms),
-    background-color 0.6s ease,
-    padding-left 0.6s var(--curva);
-}
-
-/* Barra de acento que baja por el borde izquierdo. */
-.fila-viva::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  bottom: 0;
-  left: 0;
-  width: 2px;
-  background: var(--acento);
-  transform: scaleY(0);
-  transform-origin: top center;
-  transition: transform 0.6s var(--curva);
-}
-
-.fila-viva:hover,
-.fila-viva:focus-visible {
-  padding-left: 2rem;
-  background: rgba(255, 253, 249, 0.72);
-}
-
-.fila-viva:hover::after,
-.fila-viva:focus-visible::after {
-  transform: scaleY(1);
-}
-
-@media (max-width: 699px) {
-  .fila-viva,
-  .js .fila-viva[data-aparece] {
-    padding-inline: 0.75rem;
-  }
-
-  .fila-viva:hover,
-  .fila-viva:focus-visible {
-    padding-left: 1.25rem;
-  }
 }
 
 /* ---------- 404: el cero late ---------- */
@@ -212,7 +155,6 @@ main {
 
   /* La rayita de acento de cada rótulo se dibuja al aparecer. */
   .js [data-aparece].seccion__cab::before,
-  .js [data-aparece].folio__meta::before,
   .js [data-aparece].hero__sobre .hero__rotulo::before {
     transform: scaleX(0);
     transform-origin: left center;
@@ -220,12 +162,10 @@ main {
   }
 
   .js [data-aparece].visible.seccion__cab::before,
-  .js [data-aparece].visible.folio__meta::before,
   .js [data-aparece].visible.hero__sobre .hero__rotulo::before {
     transform: none;
   }
 
-  html.intro [data-aparece].folio__meta::before,
   html.intro [data-aparece].hero__sobre .hero__rotulo::before {
     transition-delay: calc(var(--n, 0) * 160ms + 2.3s);
   }
@@ -245,25 +185,10 @@ main {
     translate: none;
   }
 
-  /* Las filas vivas entran desde el costado. */
-  .js .fila-viva[data-aparece]:not(.visible) {
-    transform: translateX(-2rem);
-  }
-
-  /* La pestaña activa del menú se desliza de una página a la otra. */
-  .cab__nav a[aria-current='page'] {
-    view-transition-name: pestana;
-  }
-
   .perdida__numero em {
     display: inline-block;
     animation: latido-suave 1.6s ease-in-out infinite;
   }
-}
-
-::view-transition-group(pestana) {
-  animation-duration: 0.6s;
-  animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
 }
 
 @media print {

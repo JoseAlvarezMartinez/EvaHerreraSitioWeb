@@ -12,11 +12,10 @@ export const sitio = {
   // renglón y las demás ocupan el segundo, de lado a lado.
   nombreEnLineas: ['Eva', 'Herrera', 'Bravo'],
 
-  // Franja de datos al pie del hero de la portada.
+  // Renglón de datos al pie del hero de la portada.
   fichaPortada: [
     { etiqueta: 'Especialidad', valor: 'Cirugía general' },
     { etiqueta: 'Matrícula', valor: 'M.N. 174677 · M.P. 457551' },
-    { etiqueta: 'Atención', valor: 'Consultorio y teleconsulta' },
   ],
 
   especialidad: 'Cirujana general',
@@ -24,23 +23,23 @@ export const sitio = {
   // Rótulos que siguen a la especialidad encima del nombre, en la portada.
   // Cada uno va separado por una rayita de acento.
   rotulosPortada: ['F1 Endoscopia', 'Gastroenterología'],
-  modalidades: 'Consultorio y teleconsulta',
+  modalidad: 'Atención en consultorio',
 
   // Matrículas. Se muestran en el pie y en "Sobre mí".
   matriculas: ['M.N. 174677', 'M.P. 457551'],
 
   // Descripción corta para buscadores y para compartir en redes.
   descripcion:
-    'Dra. Eva Herrera Bravo, cirujana general (M.N. 174677). Atención en consultorio en Garín, Buenos Aires, y por teleconsulta.',
+    'Dra. Eva Herrera Bravo, cirujana general (M.N. 174677). Atención en consultorio en Garín, Buenos Aires.',
 
   // Frase de presentación del hero de la portada.
   bajada:
-    'Cirugía general con tiempo para escuchar y palabras claras. Atiendo en consultorio y por teleconsulta.',
+    'Cirugía general con tiempo para escuchar y palabras claras. Atiendo en consultorio en Garín, Buenos Aires.',
 
   // Texto y destino del botón principal del sitio.
   cta: {
     texto: 'Pedir turno',
-    destino: '/contacto/',
+    destino: '/#contacto',
   },
 
   // Aviso legal breve del pie.
@@ -49,84 +48,28 @@ export const sitio = {
 };
 
 /* ------------------------------------------------------------------
-   PÁGINAS Y NAVEGACIÓN
-   "numero" es la numeración editorial que se ve en el menú y en cada página.
-   "titulo" + "enfasis" forman el título grande (el énfasis va en cursiva).
-   "resumen" aparece en el índice de la portada.
-   "descripcion" es para buscadores.
+   SECCIONES Y NAVEGACIÓN
+   El sitio es una sola página. Esta lista arma el menú, el pie y la 404, en
+   el mismo orden en que se ven las secciones.
+   "id" es el ancla de la sección (/#sobre-mi): si se cambia, cambiarla también
+   en astro.config.mjs, donde se redirigen las direcciones viejas.
+   "numero" es la numeración que se ve en el menú y en el rótulo de cada sección.
 ------------------------------------------------------------------- */
 
-export const paginas = [
-  {
-    id: 'sobre',
-    numero: '01',
-    ruta: '/sobre-mi/',
-    nombre: 'Sobre mí',
-    titulo: 'Sobre',
-    enfasis: 'mí',
-    resumen: 'Quién soy y cómo entiendo la atención.',
-    descripcion:
-      'Quién es la Dra. Eva Herrera Bravo, cirujana general, y cuál es su forma de atender.',
-  },
-  {
-    id: 'formacion',
-    numero: '02',
-    ruta: '/formacion/',
-    nombre: 'Formación',
-    titulo: 'Formación',
-    enfasis: '',
-    resumen: 'Grado, residencia, posgrados y certificaciones.',
-    descripcion:
-      'Formación académica de la Dra. Eva Herrera Bravo: carrera de grado, residencia, posgrados, cursos y certificaciones.',
-  },
-  {
-    id: 'experiencia',
-    numero: '03',
-    ruta: '/experiencia/',
-    nombre: 'Experiencia',
-    titulo: 'Experiencia',
-    enfasis: '',
-    resumen: 'Trayectoria, áreas de práctica y procedimientos.',
-    descripcion:
-      'Trayectoria profesional, instituciones, áreas de práctica y procedimientos de la Dra. Eva Herrera Bravo.',
-  },
-  {
-    id: 'equipo',
-    numero: '04',
-    ruta: '/equipo/',
-    nombre: 'Equipo',
-    titulo: 'El',
-    enfasis: 'equipo',
-    resumen: 'Las personas que trabajan conmigo.',
-    descripcion:
-      'El equipo que acompaña a la Dra. Eva Herrera Bravo en el consultorio y en el quirófano.',
-  },
-  {
-    id: 'lugares',
-    numero: '05',
-    ruta: '/donde-atiende/',
-    nombre: 'Dónde atiende',
-    titulo: 'Dónde',
-    enfasis: 'atiende',
-    resumen: 'Consultorios, días, horarios y teleconsulta.',
-    descripcion:
-      'Lugares de atención de la Dra. Eva Herrera Bravo: direcciones, días, horarios, obras sociales y teleconsulta.',
-  },
-  {
-    id: 'contacto',
-    numero: '06',
-    ruta: '/contacto/',
-    nombre: 'Contacto',
-    titulo: 'Contacto',
-    enfasis: '',
-    resumen: 'Turnos, WhatsApp, email y redes.',
-    descripcion:
-      'Pedí turno con la Dra. Eva Herrera Bravo por WhatsApp, email o formulario.',
-  },
+export const secciones = [
+  { id: 'inicio', numero: '00', nombre: 'Inicio' },
+  { id: 'sobre-mi', numero: '01', nombre: 'Sobre mí' },
+  { id: 'formacion-y-experiencia', numero: '02', nombre: 'Formación y experiencia' },
+  { id: 'areas-de-practica', numero: '03', nombre: 'Áreas de práctica' },
+  { id: 'donde-atiende', numero: '04', nombre: 'Dónde atiende' },
+  { id: 'contacto', numero: '05', nombre: 'Contacto' },
 ] as const;
 
-export type IdPagina = (typeof paginas)[number]['id'];
+export type IdSeccion = (typeof secciones)[number]['id'];
 
-export function pagina(id: IdPagina) {
-  return paginas.find((p) => p.id === id)!;
+export function seccion(id: IdSeccion) {
+  return secciones.find((s) => s.id === id)!;
 }
+
+/** Enlace a una sección. Funciona también desde la página 404. */
+export const ancla = (id: IdSeccion) => `/#${id}`;

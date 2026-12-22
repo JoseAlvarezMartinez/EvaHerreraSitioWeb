@@ -5,49 +5,31 @@ import '../styles/movimiento.css';
 // La tipografía se precarga para que el título no cambie de forma al cargar.
 import interLatina from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
-import { ClientRouter } from 'astro:transitions';
 import Analytics from '@vercel/analytics/astro';
-import { sitio, type IdPagina } from '../data/sitio';
+import { sitio } from '../data/sitio';
 import Apertura from '../components/Apertura.astro';
 import Cabecera from '../components/Cabecera.astro';
-import Miga from '../components/Miga.astro';
 import Pie from '../components/Pie.astro';
 import Seo from '../components/Seo.astro';
-import Siguiente from '../components/Siguiente.astro';
 
 interface Props {
   /** Título de la pestaña. Vacío en la portada. */
   titulo?: string;
-  descripcion?: string;
-  /** Página actual: define cuál es la "siguiente" al final. */
-  actual?: IdPagina;
-  /** Muestra el llamado grande a pedir turno en el pie. */
-  conLlamado?: boolean;
   noIndexar?: boolean;
 }
 
-const { titulo, descripcion = sitio.descripcion, actual, conLlamado = true, noIndexar = false } = Astro.props;
-
-// Las páginas internas llevan la barra de ubicación; la portada y la 404, no.
-const conMiga = Boolean(titulo) && !noIndexar;
-
-const paso = {
-  old: { name: 'pagina-sale', duration: '0.6s', easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fillMode: 'both' },
-  new: { name: 'pagina-entra', duration: '0.6s', easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fillMode: 'both' },
-};
-const transicion = { forwards: paso, backwards: paso };
+const { titulo, noIndexar = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="es-AR" transition:animate={transicion}>
+<html lang="es-AR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <Seo titulo={titulo} descripcion={descripcion} noIndexar={noIndexar} />
+    <Seo titulo={titulo} descripcion={sitio.descripcion} noIndexar={noIndexar} />
     <meta name="theme-color" content="#f3eee4" />
     <link rel="preload" href={interLatina} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <ClientRouter />
     <script is:inline>
       (() => {
         const raiz = document.documentElement;
@@ -60,7 +42,6 @@ const transicion = { forwards: paso, backwards: paso };
             raiz.classList.add('intro');
           }
         } catch (e) {}
-        document.addEventListener('astro:after-swap', () => raiz.classList.add('js'));
       })();
     </script>
   </head>
@@ -68,14 +49,10 @@ const transicion = { forwards: paso, backwards: paso };
     <Apertura />
     <a class="saltar" href="#contenido">Ir al contenido</a>
     <Cabecera />
-    {conMiga && titulo && <Miga titulo={titulo} />}
     <main id="contenido">
       <slot />
-      {actual && <Siguiente actual={actual} />}
     </main>
-    <Pie conLlamado={conLlamado} />
-    {/* Vercel Web Analytics: va en el <body> para que, con ClientRouter, cada
-        navegación entre páginas cuente como una visita nueva. */}
+    <Pie />
     <Analytics />
     <script>
       import '../scripts/sitio.ts';

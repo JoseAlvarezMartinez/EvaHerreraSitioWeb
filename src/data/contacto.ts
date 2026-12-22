@@ -4,8 +4,8 @@
 ------------------------------------------------------------------- */
 
 export const contacto = {
-  intro:
-    'Para pedir un turno o hacer una consulta, escribime por el medio que prefieras.',
+  titular: 'Tu próxima consulta, a un mensaje de distancia.',
+  intro: 'Para pedir un turno o hacer una consulta, escribime por el medio que prefieras.',
 
   whatsapp: {
     // Solo números, con código de país y sin "+", espacios ni guiones.
@@ -35,7 +35,6 @@ export const contacto = {
 
     motivos: [
       'Turno en consultorio',
-      'Teleconsulta',
       'Segunda opinión',
       'Consulta de un colega',
       'Otro',

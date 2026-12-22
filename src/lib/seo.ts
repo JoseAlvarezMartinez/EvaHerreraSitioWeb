@@ -63,17 +63,3 @@ export function datosDelSitio(base: URL) {
     inLanguage: 'es-AR',
   };
 }
-
-/** Ruta de ubicación de una página interna (schema.org/BreadcrumbList). */
-export function datosDeLaRuta(base: URL, pasos: { nombre: string; ruta: string }[]) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: pasos.map((paso, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: paso.nombre,
-      item: new URL(paso.ruta, base).href,
-    })),
-  };
-}

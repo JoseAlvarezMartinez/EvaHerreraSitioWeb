@@ -1,45 +1,17 @@
 ---
-import { sitio, paginas } from '../data/sitio';
+import { sitio, secciones, ancla } from '../data/sitio';
 import { contacto } from '../data/contacto';
 import { lugares } from '../data/lugares';
 import { enlaceWhatsapp } from '../lib/enlaces';
-import Flecha from './Flecha.astro';
 
-interface Props {
-  conLlamado?: boolean;
-}
-const { conLlamado = true } = Astro.props;
 const anio = new Date().getFullYear();
+const abiertos = lugares.consultorios.filter((l) => !l.proximamente);
 ---
 
 <footer class="pie">
   <div class="marco">
-    {
-      conLlamado && (
-        <div class="pie__llamado" data-aparece>
-          <svg class="pie__pulso" viewBox="0 0 520 120" fill="none" aria-hidden="true">
-            <path class="pulso__trazo" d="M0 70H170l12-10 10 10h22l10-52 16 96 12-44h26l12-14 14 14H520" />
-          </svg>
-          <p class="etiqueta tenue">Turnos en consultorio y por teleconsulta</p>
-          <h2 class="pie__grande" data-palabras>
-            Tu próxima consulta, a un <em>mensaje</em> de distancia.
-          </h2>
-          <p class="pie__texto">Escribime por WhatsApp o dejá tu mensaje. Coordinamos el día y la modalidad que te queden mejor.</p>
-          <div class="pie__acciones">
-            <a class="cta cta--claro" href={enlaceWhatsapp()} target="_blank" rel="noopener noreferrer">
-              Escribir por WhatsApp
-              <Flecha />
-            </a>
-            <a class="cta cta--linea" href={sitio.cta.destino}>
-              {sitio.cta.texto}
-            </a>
-          </div>
-        </div>
-      )
-    }
-
     <div class="pie__cols grilla">
-      <div class="pie__col pie__col--ancha">
+      <div class="pie__col">
         <p class="pie__firma">
           {sitio.tratamiento} {sitio.nombreCompleto}
         </p>
@@ -50,12 +22,11 @@ const anio = new Date().getFullYear();
       <nav class="pie__col" aria-labelledby="pie-sitio">
         <p class="pie__titulo etiqueta" id="pie-sitio">Sitio</p>
         <ul>
-          <li><a class="enlace" href="/">Inicio</a></li>
           {
-            paginas.map((p) => (
+            secciones.map((s) => (
               <li>
-                <a class="enlace" href={p.ruta}>
-                  {p.nombre}
+                <a class="enlace" href={ancla(s.id)}>
+                  {s.nombre}
                 </a>
               </li>
             ))
@@ -63,21 +34,21 @@ const anio = new Date().getFullYear();
         </ul>
       </nav>
 
-      <nav class="pie__col" aria-labelledby="pie-atencion">
-        <p class="pie__titulo etiqueta" id="pie-atencion">Atención</p>
-        <ul>
-          {
-            lugares.consultorios.filter((l) => !l.proximamente).map((l) => (
-              <li>
-                <a class="enlace" href="/donde-atiende/">
-                  {l.nombre}
-                </a>
-              </li>
-            ))
-          }
-          <li><a class="enlace" href="/donde-atiende/#teleconsulta">{lugares.teleconsulta.titulo}</a></li>
-        </ul>
-      </nav>
+      <div class="pie__col">
+        <p class="pie__titulo etiqueta">Atención</p>
+        {
+          abiertos.map((l) => (
+            <address>
+              <p>{l.nombre}</p>
+              <p class="tenue">{l.direccion}</p>
+              <p class="tenue">{l.localidad}</p>
+              <p class="tenue">
+                {l.dias}, {l.horarios}
+              </p>
+            </address>
+          ))
+        }
+      </div>
 
       <address class="pie__col" aria-labelledby="pie-contacto">
         <p class="pie__titulo etiqueta" id="pie-contacto">Contacto</p>

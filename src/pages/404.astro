@@ -1,10 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import Flecha from '../components/Flecha.astro';
-import { paginas } from '../data/sitio';
+import { secciones, ancla } from '../data/sitio';
 ---
 
-<Base titulo="Página no encontrada" noIndexar conLlamado={false}>
+<Base titulo="Página no encontrada" noIndexar>
   <section class="perdida marco" aria-labelledby="perdida-titulo">
     <p class="perdida__meta" data-aparece>
       <span class="num">404</span>
@@ -31,11 +31,11 @@ import { paginas } from '../data/sitio';
       <nav class="perdida__indice" aria-label="Secciones del sitio" data-aparece style="--i:3">
         <ol class="filas">
           {
-            paginas.map((p) => (
+            secciones.map((s) => (
               <li>
-                <a class="perdida__fila" href={p.ruta}>
-                  <span class="num">{p.numero}</span>
-                  <span class="titulo-s">{p.nombre}</span>
+                <a class="perdida__fila" href={ancla(s.id)}>
+                  <span class="num">{s.numero}</span>
+                  <span class="titulo-s">{s.nombre}</span>
                   <Flecha />
                 </a>
               </li>
