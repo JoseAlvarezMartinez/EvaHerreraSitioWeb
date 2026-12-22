@@ -53,6 +53,17 @@ const { titulo, noIndexar = false } = Astro.props;
       <slot />
     </main>
     <Pie />
+    {/* De la dirección, a Analytics solo le llegan los datos de la campaña (utm_…): no los
+        identificadores de clic que agregan los anuncios de Meta y Google (fbclid, gclid). */}
+    <script is:inline>
+      window.webAnalyticsBeforeSend = (evento) => {
+        const url = new URL(evento.url);
+        for (const clave of [...url.searchParams.keys()]) {
+          if (!clave.startsWith('utm_')) url.searchParams.delete(clave);
+        }
+        return { ...evento, url: url.href };
+      };
+    </script>
     <Analytics />
     <script>
       import '../scripts/sitio.ts';

@@ -12,6 +12,7 @@ export const contacto = {
     // Ejemplo para un celular de Buenos Aires: 5491123456789
     numero: '5491100000000', // [COMPLETAR]
     visible: '+54 9 11 0000-0000 [COMPLETAR]',
+    // Genérico a propósito: no sumar motivos de consulta, síntomas ni diagnósticos.
     mensajeInicial: 'Hola, quisiera pedir un turno con la Dra. Herrera Bravo.',
   },
 
@@ -23,26 +24,11 @@ export const contacto = {
     { nombre: 'LinkedIn', usuario: '[COMPLETAR]', url: 'https://www.linkedin.com/' }, // [COMPLETAR] url
   ],
 
+  // Va debajo del botón de WhatsApp: la información médica se conversa en la consulta.
+  avisoPrivacidad: 'No envíes estudios ni información sensible por este medio. Lo vemos en la consulta.',
+
   horarioRespuesta: 'Respondemos de lunes a viernes, de 9 a 18 h. [COMPLETAR]',
 
-  formulario: {
-    /* Dónde se envía el formulario.
-       - Vacío (''): al enviar, se abre el programa de correo de la persona con
-         el mensaje ya escrito, dirigido al email de arriba.
-       - Con una dirección de un servicio de formularios (por ejemplo Formspree:
-         'https://formspree.io/f/xxxxxxx'): el mensaje se envía desde la página. */
-    destino: '',
-
-    motivos: [
-      'Turno en consultorio',
-      'Segunda opinión',
-      'Consulta de un colega',
-      'Otro',
-    ],
-
-    aviso:
-      'Este formulario no es para urgencias. Ante una urgencia, andá a la guardia más cercana o llamá al 107.',
-    privacidad:
-      'No envíes estudios ni información sensible por este medio. Lo vemos en la consulta.',
-  },
+  avisoUrgencias:
+    'Estos medios no son para urgencias. Ante una urgencia, andá a la guardia más cercana o llamá al 107.',
 };

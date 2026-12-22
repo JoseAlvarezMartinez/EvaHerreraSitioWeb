@@ -1,6 +1,6 @@
 # Dra. Eva Herrera Bravo — sitio web
 
-Landing de una sola página hecha con [Astro](https://astro.build). Genera HTML estático: se puede publicar en cualquier hosting.
+Landing de una sola página hecha con [Astro](https://astro.build). Genera HTML estático y se publica en Vercel, que aplica las cabeceras de seguridad de `vercel.json`.
 
 ## Cómo verlo
 
@@ -37,7 +37,7 @@ Todo el texto vive en `src/data/`. No hace falta tocar el diseño.
 | `recorrido.ts`   | Formación y experiencia: dos listas que se ven en una línea de tiempo    |
 | `practica.ts`    | Áreas de práctica y procedimientos                                       |
 | `lugares.ts`     | Consultorios (dirección, días, horarios, coberturas, mapa)               |
-| `contacto.ts`    | WhatsApp, email, redes y configuración del formulario                    |
+| `contacto.ts`    | WhatsApp, email, redes, horario de respuesta y avisos                    |
 
 ### Datos pendientes
 
@@ -66,13 +66,6 @@ etc.) llevan solas a su sección: están en `astro.config.mjs`, en `redirects`.
 El retrato va en `src/assets/imagenes/`. El nombre de archivo esperado y el tamaño
 sugerido están en `src/assets/imagenes/LEEME.md`. Mientras la foto no exista, el
 sitio muestra un bloque de color con las iniciales.
-
-## Formulario de contacto
-
-Sin configuración, al enviar se abre el programa de correo de la persona con el
-mensaje ya escrito. Para que el mensaje se envíe desde la página, creá un
-formulario en un servicio como Formspree y pegá su dirección en
-`src/data/contacto.ts`, campo `formulario.destino`.
 
 ## Mapas
 
@@ -108,6 +101,7 @@ cada lugar en `src/data/lugares.ts`.
 | `src/lib/`         | Utilidades: enlaces, fotos y datos para buscadores                     |
 | `src/scripts/`     | `sitio.ts` (comportamiento) y `movimiento.ts` (efectos con el cursor)  |
 | `src/styles/`      | `global.css` (sistema de diseño) y `movimiento.css` (animaciones)      |
+| `integraciones/`   | `csp.mjs`: mantiene al día la política de seguridad en cada `build`    |
 
 En `global.css` cada selector se define una sola vez, en su sección; el índice
 está al principio del archivo.
@@ -144,11 +138,33 @@ está al principio del archivo.
 - Para usarlas en contenido nuevo alcanza con un atributo en la etiqueta:
   `data-aparece`, `data-aparece="cortina"`, `data-palabras` o `data-linea`.
   Una clase más: `goteo` (los ítems de una lista entran uno detrás del otro; cada ítem
-  lleva `style="--j:N"`).
+  lleva `data-j="N"`, de 0 a 12).
+
+## Seguridad
+
+Lo que se configura a mano en GitHub, Vercel y el dominio, y qué hacer ante un incidente,
+está en [`SECURITY.md`](SECURITY.md). En el código:
+
+- **Cabeceras:** están en `vercel.json` y las aplica Vercel. Otro hosting no lee ese
+  archivo: habría que cargarlas ahí.
+- **Política de contenido (CSP):** es la lista de lo que el navegador puede cargar. Permite
+  los archivos del propio sitio y el mapa de OpenStreetMap. Para sumar un servicio externo
+  hay que agregar su dirección exacta en `vercel.json`; si no, el navegador lo bloquea.
+- **Scripts escritos en el HTML** (los de `src/layouts/Base.astro`): cada uno tiene su
+  huella en `vercel.json`. Si cambian, `npm run build` la actualiza sola: ese archivo va en
+  el mismo commit. Si se olvida, la publicación en Vercel se detiene y avisa.
+- **Sin `style="…"` ni `onclick="…"`** en los componentes: la política los bloquea y
+  `npm run build` se detiene. El orden de las animaciones va en `data-i`, `data-j`,
+  `data-d` o `data-n`.
+- **Analytics** recibe la dirección visitada solo con los datos de campaña (`utm_…`).
+- **Para probar con las cabeceras puestas:** `npm run build` y después `npm run preview`.
+  `npm run dev` no las usa.
 
 ## Antes de publicar
 
 1. Completar todos los `[COMPLETAR]`.
 2. Cargar las fotos.
 3. Cargar el dominio en `astro.config.mjs` (constante `DOMINIO`).
-4. `npm run check` y `npm run build`, y subir la carpeta `dist/`.
+4. `npm run check` y `npm run build`, sin errores.
+5. Publicar en Vercel desde la raíz del proyecto. Si se sube solo la carpeta `dist/`, las
+   cabeceras de seguridad no se aplican.

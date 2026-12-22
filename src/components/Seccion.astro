@@ -29,7 +29,7 @@ const { numero, titulo, encabezado, intro, suave = false, id } = Astro.props;
     }
     {
       intro && (
-        <p class="seccion__intro bajada" data-aparece style="--i:2">
+        <p class="seccion__intro bajada" data-aparece data-i="2">
           {intro}
         </p>
       )

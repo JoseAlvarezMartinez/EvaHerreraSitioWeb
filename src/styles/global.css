@@ -130,10 +130,7 @@ a {
   color: inherit;
 }
 
-button,
-input,
-select,
-textarea {
+button {
   font: inherit;
   color: inherit;
 }
@@ -913,6 +910,7 @@ a:focus-visible > .flecha--diagonal {
 .foto-caja {
   container-type: inline-size;
   width: 100%;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--papel);
 }

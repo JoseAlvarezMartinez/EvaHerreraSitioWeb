@@ -11,7 +11,7 @@ const s = seccion('areas-de-practica');
   <ul class="areas">
     {
       practica.areas.map((a, i) => (
-        <li class="tarjeta" data-aparece style={`--i:${i % 4}`}>
+        <li class="tarjeta" data-aparece data-i={i % 4}>
           <h3 class="titulo-s">{a.nombre}</h3>
           <p class="chico tenue">{a.descripcion}</p>
         </li>
@@ -27,10 +27,10 @@ const s = seccion('areas-de-practica');
     <div class="procedimientos__grupos">
       {
         practica.procedimientos.map((g, i) => (
-          <div data-aparece style={`--i:${i + 1}`}>
+          <div data-aparece data-i={i + 1}>
             <h4 class="procedimientos__grupo">{g.grupo}</h4>
             <ul class="filas goteo">
-              {g.items.map((item, j) => <li style={`--j:${j}`}>{item}</li>)}
+              {g.items.map((item, j) => <li data-j={j}>{item}</li>)}
             </ul>
           </div>
         ))

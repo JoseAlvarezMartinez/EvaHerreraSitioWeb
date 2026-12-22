@@ -8,7 +8,6 @@ interface Props {
   archivo: string;
   alt: string;
   iniciales: string;
-  proporcion?: string;
   anchos?: number[];
   sizes?: string;
   prioridad?: boolean;
@@ -18,7 +17,6 @@ const {
   archivo,
   alt,
   iniciales,
-  proporcion = '4 / 5',
   anchos = [320, 640, 960],
   sizes = '(min-width: 900px) 33vw, 90vw',
   prioridad = false,
@@ -27,7 +25,7 @@ const {
 const foto = buscarFoto(archivo);
 ---
 
-<div class="foto-caja" style={`aspect-ratio: ${proporcion}`}>
+<div class="foto-caja">
   {
     foto ? (
       <Image

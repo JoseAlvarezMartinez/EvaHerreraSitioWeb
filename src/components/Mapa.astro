@@ -1,5 +1,8 @@
 ---
-/* Mapa monocromo. Usa OpenStreetMap (sin clave ni cuenta) y se tiñe con CSS. */
+/* Mapa monocromo. Usa OpenStreetMap (sin clave ni cuenta) y se tiñe con CSS.
+   Va aislado: puede dibujarse y abrir su ficha en otra pestaña, pero no redirigir
+   esta página, y OpenStreetMap recibe solo el dominio de origen, no la dirección
+   completa (que puede traer identificadores de campañas). */
 interface Props {
   lat: number;
   lng: number;
@@ -12,7 +15,12 @@ const src = `https://www.openstreetmap.org/export/embed.html?bbox=${caja}&layer=
 ---
 
 <div class="mapa">
-  <iframe src={src} title={titulo} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <iframe
+    src={src}
+    title={titulo}
+    loading="lazy"
+    referrerpolicy="strict-origin-when-cross-origin"
+    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
   <span class="mapa__pulso" aria-hidden="true"></span>
 </div>
 

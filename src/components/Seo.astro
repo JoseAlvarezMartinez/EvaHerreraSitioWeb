@@ -40,6 +40,9 @@ const compartir = retrato
   : undefined;
 const imagen = compartir ? urlAbsoluta(compartir.src, base) : undefined;
 
+// El "<" va escapado: ningún texto de src/data puede cerrar la etiqueta <script>.
+const comoJson = (datos: object) => JSON.stringify(datos).replace(/</g, '\\u003c');
+
 const estructurados: object[] = [];
 if (!noIndexar) {
   estructurados.push(datosDeLaMedica(base, imagen));
@@ -70,4 +73,4 @@ if (!noIndexar) {
 }
 <meta name="twitter:card" content={imagen ? 'summary_large_image' : 'summary'} />
 
-{estructurados.map((datos) => <script is:inline type="application/ld+json" set:html={JSON.stringify(datos)} />)}
+{estructurados.map((datos) => <script is:inline type="application/ld+json" set:html={comoJson(datos)} />)}

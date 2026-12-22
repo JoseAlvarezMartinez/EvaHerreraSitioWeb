@@ -1,0 +1,29 @@
+# Dependabot revisa las dependencias de npm todas las semanas y propone las
+# actualizaciones en pull requests. No fusiona nada solo: cada una se revisa a mano.
+# Qué mirar antes de aceptarlas: SECURITY.md, «Mantenimiento de dependencias».
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: America/Argentina/Buenos_Aires
+    open-pull-requests-limit: 5
+    # Una versión recién publicada espera una semana, por si sale con fallas o
+    # comprometida. Los arreglos de seguridad no esperan.
+    cooldown:
+      default-days: 7
+    groups:
+      # Parches y versiones menores, juntos en un solo pull request.
+      # Las versiones mayores llegan de a una, para probarlas por separado.
+      menores:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # @astrojs/check todavía no acepta TypeScript 7. Cuando lo acepte, borrar esta regla.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major

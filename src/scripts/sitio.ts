@@ -177,62 +177,6 @@ function lineaDeTiempo() {
   });
 }
 
-/* ---------- Formulario de contacto ---------- */
-function formulario() {
-  const form = document.querySelector<HTMLFormElement>('[data-formulario]');
-  if (!form) return;
-  const estado = form.querySelector<HTMLElement>('[data-estado]');
-  const destino = form.dataset.destino ?? '';
-  const correo = form.dataset.correo ?? '';
-
-  const decir = (texto: string) => {
-    if (estado) estado.textContent = texto;
-  };
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!form.reportValidity()) return;
-
-    const datos = new FormData(form);
-    // Campo trampa para robots: si viene completo, no se envía nada.
-    if (datos.get('sitio_web')) return;
-    datos.delete('sitio_web');
-
-    if (!destino) {
-      const asunto = `Consulta desde el sitio — ${datos.get('motivo') ?? ''}`;
-      const cuerpo = [
-        `Nombre: ${datos.get('nombre') ?? ''}`,
-        `Email: ${datos.get('email') ?? ''}`,
-        `Teléfono: ${datos.get('telefono') ?? ''}`,
-        `Motivo: ${datos.get('motivo') ?? ''}`,
-        '',
-        String(datos.get('mensaje') ?? ''),
-      ].join('\n');
-      window.location.href = `mailto:${correo}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
-      decir('Se abrió tu programa de correo con el mensaje listo para enviar.');
-      return;
-    }
-
-    const boton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-    boton?.setAttribute('disabled', '');
-    decir('Enviando…');
-    try {
-      const respuesta = await fetch(destino, {
-        method: 'POST',
-        body: datos,
-        headers: { Accept: 'application/json' },
-      });
-      if (!respuesta.ok) throw new Error(String(respuesta.status));
-      form.reset();
-      decir('Mensaje enviado. Te respondemos a la brevedad.');
-    } catch {
-      decir('No se pudo enviar el mensaje. Probá de nuevo o escribinos por WhatsApp.');
-    } finally {
-      boton?.removeAttribute('disabled');
-    }
-  });
-}
-
 /* ---------- Apertura: se retira sola al terminar, o antes si la persona interactúa ---------- */
 function apertura() {
   const raiz = document.documentElement;
@@ -266,6 +210,5 @@ menu();
 partirEnPalabras();
 apariciones();
 lineaDeTiempo();
-formulario();
 apertura();
 movimiento();

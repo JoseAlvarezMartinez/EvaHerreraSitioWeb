@@ -11,33 +11,33 @@ import { sobre } from '../../data/sobre';
   <div class="hero__texto">
     <p class="hero__sobre etiqueta" data-aparece>
       {[sitio.especialidad, ...sitio.rotulosPortada].map((rotulo, n) => (
-        <span class="hero__rotulo" style={`--n:${n}`}>{rotulo}</span>
+        <span class="hero__rotulo" data-n={n}>{rotulo}</span>
       ))}
     </p>
     <h1 class="hero__nombre titulo-xl" aria-label={`${sitio.tratamiento} ${sitio.nombreCompleto}`}>
-      <span class="renglon" style="--i:0" aria-hidden="true">
+      <span class="renglon" data-i="0" aria-hidden="true">
         <span class="renglon__in">{sitio.tratamiento} {sitio.nombreEnLineas[0]}</span>
       </span>{' '}
-      <span class="renglon" style="--i:1" aria-hidden="true">
+      <span class="renglon" data-i="1" aria-hidden="true">
         <span class="renglon__in">{sitio.nombreEnLineas.slice(1).join(' ')}</span>
       </span>
     </h1>
-    <p class="hero__bajada bajada" data-aparece style="--i:3">{sitio.bajada}</p>
-    <div class="hero__acciones" data-aparece style="--i:4">
+    <p class="hero__bajada bajada" data-aparece data-i="3">{sitio.bajada}</p>
+    <div class="hero__acciones" data-aparece data-i="4">
       <a class="cta" href={sitio.cta.destino}>
         {sitio.cta.texto}
         <Flecha />
       </a>
       <a class="cta cta--linea" href={ancla('donde-atiende')}>Dónde atiende</a>
     </div>
-    <p class="hero__ficha chico tenue" data-aparece style="--i:5">
+    <p class="hero__ficha chico tenue" data-aparece data-i="5">
       {sitio.fichaPortada.map((d) => d.valor).join(' · ')}
     </p>
   </div>
 
   <figure class="hero__visual" data-inclina>
     <span class="hero__ondas" aria-hidden="true"><span></span><span></span><span></span></span>
-    <div class="hero__foto" data-aparece="cortina" style="--i:2">
+    <div class="hero__foto" data-aparece="cortina" data-i="2">
       <Foto
         archivo={sobre.foto}
         alt={`Retrato de la ${sitio.tratamiento} ${sitio.nombreCompleto}`}
@@ -47,11 +47,11 @@ import { sobre } from '../../data/sobre';
         prioridad
       />
     </div>
-    <span class="chip hero__chip hero__chip--1" data-aparece style="--i:6">
+    <span class="chip hero__chip hero__chip--1" data-aparece data-i="6">
       <span class="latido" aria-hidden="true"></span>
       {sitio.modalidad}
     </span>
-    <span class="chip hero__chip hero__chip--2" data-aparece style="--i:7">{sitio.matriculas[0]}</span>
+    <span class="chip hero__chip hero__chip--2" data-aparece data-i="7">{sitio.matriculas[0]}</span>
   </figure>
 </section>
 <Pulso />

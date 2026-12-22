@@ -9,7 +9,7 @@ const { texto } = Astro.props;
 ---
 
 <span class="solo-lectores">{texto}</span><span class="rodillo" aria-hidden="true"
-  >{[...texto].map((digito, n) => <span class="rodillo__d" style={`--d:${n}`}><span>{digito}</span></span>)}</span
+  >{[...texto].map((digito, n) => <span class="rodillo__d" data-d={n}><span>{digito}</span></span>)}</span
 >
 
 <style>

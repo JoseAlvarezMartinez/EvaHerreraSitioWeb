@@ -35,10 +35,10 @@ const periodo = (e: Etapa, ambito: string) => {
               </time>
             </h3>
             <span class="hito__nodo" data-nodo aria-hidden="true" />
-            <div class="hito__cuerpo tarjeta" data-aparece style="--i:1">
+            <div class="hito__cuerpo tarjeta" data-aparece data-i="1">
               <ul class="etapas goteo">
                 {h.etapas.map((e, j) => (
-                  <li class="etapa" style={`--j:${j}`}>
+                  <li class="etapa" data-j={j}>
                     <p class="etapa__meta">
                       <span class:list={['etapa__ambito', 'etiqueta', { 'etapa__ambito--trabajo': e.ambito === 'Experiencia' }]}>
                         {e.tipo ? `${e.ambito} · ${e.tipo}` : e.ambito}

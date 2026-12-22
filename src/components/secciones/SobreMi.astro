@@ -12,7 +12,7 @@ const s = seccion('sobre-mi');
     <div class="perfil__bio" data-aparece>
       {sobre.bio.map((parrafo) => <p class="texto">{parrafo}</p>)}
     </div>
-    <dl class="datos perfil__ficha" data-aparece style="--i:2">
+    <dl class="datos perfil__ficha" data-aparece data-i="2">
       {
         sobre.ficha.map((d) => (
           <div>
@@ -28,7 +28,7 @@ const s = seccion('sobre-mi');
   <ul class="principios">
     {
       sobre.filosofia.map((f, i) => (
-        <li class="principio" data-aparece data-linea style={`--i:${i * 2}`}>
+        <li class="principio" data-aparece data-linea data-i={i * 2}>
           <h4 class="titulo-s">{f.titulo}</h4>
           <p class="chico tenue">{f.texto}</p>
         </li>
@@ -40,7 +40,7 @@ const s = seccion('sobre-mi');
     <blockquote class="cita__texto">
       <p data-palabras>«{sobre.cita}»</p>
     </blockquote>
-    <figcaption class="cita__firma chico tenue" data-aparece style="--i:1">
+    <figcaption class="cita__firma chico tenue" data-aparece data-i="1">
       {sitio.tratamiento} {sitio.nombreCompleto}
     </figcaption>
   </figure>

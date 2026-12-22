@@ -10,6 +10,53 @@ main {
   overflow-x: clip;
 }
 
+/* ---------- Orden de entrada ----------
+   Cada elemento lleva su lugar en el HTML y acá se convierte en la variable que
+   usan los retardos: data-i para bloques, data-j para los ítems de una lista,
+   data-n para los rótulos de la portada y data-d para los dígitos de un número.
+   No va como style="--i: 2" porque la política de seguridad (CSP) de vercel.json
+   no acepta estilos escritos en el HTML. */
+
+[data-i='0'] { --i: 0; }
+[data-i='1'] { --i: 1; }
+[data-i='2'] { --i: 2; }
+[data-i='3'] { --i: 3; }
+[data-i='4'] { --i: 4; }
+[data-i='5'] { --i: 5; }
+[data-i='6'] { --i: 6; }
+[data-i='7'] { --i: 7; }
+[data-i='8'] { --i: 8; }
+[data-i='9'] { --i: 9; }
+[data-i='10'] { --i: 10; }
+[data-i='11'] { --i: 11; }
+[data-i='12'] { --i: 12; }
+
+[data-j='0'] { --j: 0; }
+[data-j='1'] { --j: 1; }
+[data-j='2'] { --j: 2; }
+[data-j='3'] { --j: 3; }
+[data-j='4'] { --j: 4; }
+[data-j='5'] { --j: 5; }
+[data-j='6'] { --j: 6; }
+[data-j='7'] { --j: 7; }
+[data-j='8'] { --j: 8; }
+[data-j='9'] { --j: 9; }
+[data-j='10'] { --j: 10; }
+[data-j='11'] { --j: 11; }
+[data-j='12'] { --j: 12; }
+
+[data-n='0'] { --n: 0; }
+[data-n='1'] { --n: 1; }
+[data-n='2'] { --n: 2; }
+[data-n='3'] { --n: 3; }
+[data-n='4'] { --n: 4; }
+[data-n='5'] { --n: 5; }
+
+[data-d='0'] { --d: 0; }
+[data-d='1'] { --d: 1; }
+[data-d='2'] { --d: 2; }
+[data-d='3'] { --d: 3; }
+
 /* ---------- Franja de pulso ---------- */
 
 .pulso-franja {

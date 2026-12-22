@@ -40,7 +40,7 @@ import Flecha from './Flecha.astro';
     <ul class="menu__lista">
       {
         secciones.map((s, i) => (
-          <li style={`--i:${i}`}>
+          <li data-i={i}>
             <a href={ancla(s.id)} data-ancla={s.id}>
               <span class="num">{s.numero}</span>
               <span>{s.nombre}</span>

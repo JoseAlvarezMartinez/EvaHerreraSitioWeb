@@ -6,3 +6,4 @@ dist
 .impeccable
 video
 notes.txt
+.env*
